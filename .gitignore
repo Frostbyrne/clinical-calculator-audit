@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+node_modules/
+/results/
+*.Rcheck/
+out_py/
+out_js/
+summary.json
+runners/*/sample_out/

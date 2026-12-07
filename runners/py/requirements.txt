@@ -1,0 +1,19 @@
+# Exact versions installed and run on 2026-12-07 (CPython 3.14.6). Install with --only-binary :all:.
+clincalc==0.5.0
+edc-egfr==1.0.2
+# edc-egfr's own metadata only declares 'arrow', but importing it needs these (found by iterating ImportErrors):
+edc-constants==1.0.1
+edc-reportable==2.0.2
+edc-utils==1.1.1
+edc-model-to-dataframe==1.0.1
+django-crypto-fields==1.0.1
+django-pandas==0.6.7
+Django==6.1.4
+numpy==2.5.5
+pandas==3.1.2
+arrow==1.4.0
+medimetry==0.4.0
+medcalc==0.4.0
+scipy==1.18.1
+# medcalc declares unpinned 'mcp'; mcp>=2 removed mcp.server.fastmcp so medcalc cannot even be imported.
+mcp==1.30.0

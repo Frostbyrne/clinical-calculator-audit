@@ -1,0 +1,650 @@
+[
+ {
+  "id": 1,
+  "calc": "egfr_ckdepi2009",
+  "inputs": {
+   "scr_mgdl": 1.0,
+   "age": 50,
+   "sex": "M",
+   "black": false
+  }
+ },
+ {
+  "id": 2,
+  "calc": "egfr_ckdepi2009",
+  "inputs": {
+   "scr_mgdl": 1.0,
+   "age": 50,
+   "sex": "F",
+   "black": false
+  }
+ },
+ {
+  "id": 3,
+  "calc": "egfr_ckdepi2009",
+  "inputs": {
+   "scr_mgdl": 0.6,
+   "age": 60,
+   "sex": "F",
+   "black": true
+  }
+ },
+ {
+  "id": 4,
+  "calc": "egfr_ckdepi2021",
+  "inputs": {
+   "scr_mgdl": 1.0,
+   "age": 50,
+   "sex": "M"
+  }
+ },
+ {
+  "id": 5,
+  "calc": "egfr_ckdepi2021",
+  "inputs": {
+   "scr_mgdl": 0.6,
+   "age": 60,
+   "sex": "F"
+  }
+ },
+ {
+  "id": 6,
+  "calc": "egfr_ckdepi2021",
+  "inputs": {
+   "scr_mgdl": 2.0,
+   "age": 70,
+   "sex": "M"
+  }
+ },
+ {
+  "id": 7,
+  "calc": "egfr_ckdepi2021",
+  "inputs": {
+   "scr_mgdl": 0.7,
+   "age": 45.5,
+   "sex": "F"
+  }
+ },
+ {
+  "id": 8,
+  "calc": "egfr_mdrd175",
+  "inputs": {
+   "scr_mgdl": 1.0,
+   "age": 50,
+   "sex": "M",
+   "black": false
+  }
+ },
+ {
+  "id": 9,
+  "calc": "egfr_mdrd175",
+  "inputs": {
+   "scr_mgdl": 1.2,
+   "age": 60,
+   "sex": "F",
+   "black": false
+  }
+ },
+ {
+  "id": 10,
+  "calc": "egfr_mdrd175",
+  "inputs": {
+   "scr_mgdl": 2.5,
+   "age": 70,
+   "sex": "M",
+   "black": true
+  }
+ },
+ {
+  "id": 11,
+  "calc": "egfr_mdrd186",
+  "inputs": {
+   "scr_mgdl": 1.0,
+   "age": 50,
+   "sex": "M",
+   "black": false
+  }
+ },
+ {
+  "id": 12,
+  "calc": "egfr_mdrd186",
+  "inputs": {
+   "scr_mgdl": 1.2,
+   "age": 60,
+   "sex": "F",
+   "black": false
+  }
+ },
+ {
+  "id": 13,
+  "calc": "egfr_mdrd186",
+  "inputs": {
+   "scr_mgdl": 2.5,
+   "age": 70,
+   "sex": "M",
+   "black": true
+  }
+ },
+ {
+  "id": 14,
+  "calc": "crcl_cg",
+  "inputs": {
+   "scr_mgdl": 1.0,
+   "age": 60,
+   "sex": "M",
+   "weight_kg": 72
+  }
+ },
+ {
+  "id": 15,
+  "calc": "crcl_cg",
+  "inputs": {
+   "scr_mgdl": 1.0,
+   "age": 60,
+   "sex": "F",
+   "weight_kg": 72
+  }
+ },
+ {
+  "id": 16,
+  "calc": "crcl_cg",
+  "inputs": {
+   "scr_mgdl": 0.5,
+   "age": 85,
+   "sex": "F",
+   "weight_kg": 50
+  }
+ },
+ {
+  "id": 17,
+  "calc": "egfr_schwartz_bedside",
+  "inputs": {
+   "scr_mgdl": 0.5,
+   "height_cm": 120
+  }
+ },
+ {
+  "id": 18,
+  "calc": "egfr_schwartz_bedside",
+  "inputs": {
+   "scr_mgdl": 1.2,
+   "height_cm": 150
+  }
+ },
+ {
+  "id": 19,
+  "calc": "egfr_schwartz_bedside",
+  "inputs": {
+   "scr_mgdl": 0.3,
+   "height_cm": 80
+  }
+ },
+ {
+  "id": 20,
+  "calc": "bsa_dubois",
+  "inputs": {
+   "weight_kg": 70,
+   "height_cm": 170
+  }
+ },
+ {
+  "id": 21,
+  "calc": "bsa_dubois",
+  "inputs": {
+   "weight_kg": 20,
+   "height_cm": 110
+  }
+ },
+ {
+  "id": 22,
+  "calc": "bsa_dubois",
+  "inputs": {
+   "weight_kg": 120,
+   "height_cm": 185
+  }
+ },
+ {
+  "id": 23,
+  "calc": "bsa_mosteller",
+  "inputs": {
+   "weight_kg": 70,
+   "height_cm": 170
+  }
+ },
+ {
+  "id": 24,
+  "calc": "bsa_mosteller",
+  "inputs": {
+   "weight_kg": 20,
+   "height_cm": 110
+  }
+ },
+ {
+  "id": 25,
+  "calc": "bsa_mosteller",
+  "inputs": {
+   "weight_kg": 120,
+   "height_cm": 185
+  }
+ },
+ {
+  "id": 26,
+  "calc": "bsa_haycock",
+  "inputs": {
+   "weight_kg": 70,
+   "height_cm": 170
+  }
+ },
+ {
+  "id": 27,
+  "calc": "bsa_haycock",
+  "inputs": {
+   "weight_kg": 20,
+   "height_cm": 110
+  }
+ },
+ {
+  "id": 28,
+  "calc": "bsa_haycock",
+  "inputs": {
+   "weight_kg": 120,
+   "height_cm": 185
+  }
+ },
+ {
+  "id": 29,
+  "calc": "bsa_gehan_george",
+  "inputs": {
+   "weight_kg": 70,
+   "height_cm": 170
+  }
+ },
+ {
+  "id": 30,
+  "calc": "bsa_gehan_george",
+  "inputs": {
+   "weight_kg": 20,
+   "height_cm": 110
+  }
+ },
+ {
+  "id": 31,
+  "calc": "bsa_gehan_george",
+  "inputs": {
+   "weight_kg": 120,
+   "height_cm": 185
+  }
+ },
+ {
+  "id": 32,
+  "calc": "bsa_boyd",
+  "inputs": {
+   "weight_kg": 70,
+   "height_cm": 170
+  }
+ },
+ {
+  "id": 33,
+  "calc": "bsa_boyd",
+  "inputs": {
+   "weight_kg": 20,
+   "height_cm": 110
+  }
+ },
+ {
+  "id": 34,
+  "calc": "bsa_boyd",
+  "inputs": {
+   "weight_kg": 120,
+   "height_cm": 185
+  }
+ },
+ {
+  "id": 35,
+  "calc": "bmi",
+  "inputs": {
+   "weight_kg": 70,
+   "height_cm": 170
+  }
+ },
+ {
+  "id": 36,
+  "calc": "bmi",
+  "inputs": {
+   "weight_kg": 20,
+   "height_cm": 110
+  }
+ },
+ {
+  "id": 37,
+  "calc": "bmi",
+  "inputs": {
+   "weight_kg": 120,
+   "height_cm": 185
+  }
+ },
+ {
+  "id": 38,
+  "calc": "ibw_devine",
+  "inputs": {
+   "height_cm": 170,
+   "sex": "M"
+  }
+ },
+ {
+  "id": 39,
+  "calc": "ibw_devine",
+  "inputs": {
+   "height_cm": 160,
+   "sex": "F"
+  }
+ },
+ {
+  "id": 40,
+  "calc": "ibw_devine",
+  "inputs": {
+   "height_cm": 150,
+   "sex": "F"
+  }
+ },
+ {
+  "id": 41,
+  "calc": "qtc_bazett",
+  "inputs": {
+   "qt_ms": 400,
+   "hr_bpm": 75
+  }
+ },
+ {
+  "id": 42,
+  "calc": "qtc_bazett",
+  "inputs": {
+   "qt_ms": 360,
+   "hr_bpm": 110
+  }
+ },
+ {
+  "id": 43,
+  "calc": "qtc_bazett",
+  "inputs": {
+   "qt_ms": 480,
+   "hr_bpm": 50
+  }
+ },
+ {
+  "id": 44,
+  "calc": "qtc_fridericia",
+  "inputs": {
+   "qt_ms": 400,
+   "hr_bpm": 75
+  }
+ },
+ {
+  "id": 45,
+  "calc": "qtc_fridericia",
+  "inputs": {
+   "qt_ms": 360,
+   "hr_bpm": 110
+  }
+ },
+ {
+  "id": 46,
+  "calc": "qtc_fridericia",
+  "inputs": {
+   "qt_ms": 480,
+   "hr_bpm": 50
+  }
+ },
+ {
+  "id": 47,
+  "calc": "qtc_framingham",
+  "inputs": {
+   "qt_ms": 400,
+   "hr_bpm": 75
+  }
+ },
+ {
+  "id": 48,
+  "calc": "qtc_framingham",
+  "inputs": {
+   "qt_ms": 360,
+   "hr_bpm": 110
+  }
+ },
+ {
+  "id": 49,
+  "calc": "qtc_framingham",
+  "inputs": {
+   "qt_ms": 480,
+   "hr_bpm": 50
+  }
+ },
+ {
+  "id": 50,
+  "calc": "qtc_hodges",
+  "inputs": {
+   "qt_ms": 400,
+   "hr_bpm": 75
+  }
+ },
+ {
+  "id": 51,
+  "calc": "qtc_hodges",
+  "inputs": {
+   "qt_ms": 360,
+   "hr_bpm": 110
+  }
+ },
+ {
+  "id": 52,
+  "calc": "qtc_hodges",
+  "inputs": {
+   "qt_ms": 480,
+   "hr_bpm": 50
+  }
+ },
+ {
+  "id": 53,
+  "calc": "meld_classic",
+  "inputs": {
+   "bili_mgdl": 4.2,
+   "inr": 1.8,
+   "scr_mgdl": 1.9,
+   "dialysis": false
+  }
+ },
+ {
+  "id": 54,
+  "calc": "meld_classic",
+  "inputs": {
+   "bili_mgdl": 0.5,
+   "inr": 0.9,
+   "scr_mgdl": 0.6,
+   "dialysis": false
+  }
+ },
+ {
+  "id": 55,
+  "calc": "meld_classic",
+  "inputs": {
+   "bili_mgdl": 10,
+   "inr": 5.0,
+   "scr_mgdl": 1.0,
+   "dialysis": true
+  }
+ },
+ {
+  "id": 56,
+  "calc": "meld_na",
+  "inputs": {
+   "bili_mgdl": 4.2,
+   "inr": 1.8,
+   "scr_mgdl": 1.9,
+   "na_mmol": 128,
+   "dialysis": false
+  }
+ },
+ {
+  "id": 57,
+  "calc": "meld_na",
+  "inputs": {
+   "bili_mgdl": 1.0,
+   "inr": 1.1,
+   "scr_mgdl": 1.0,
+   "na_mmol": 130,
+   "dialysis": false
+  }
+ },
+ {
+  "id": 58,
+  "calc": "meld_na",
+  "inputs": {
+   "bili_mgdl": 3.0,
+   "inr": 2.0,
+   "scr_mgdl": 5.0,
+   "na_mmol": 120,
+   "dialysis": false
+  }
+ },
+ {
+  "id": 59,
+  "calc": "meld3",
+  "inputs": {
+   "bili_mgdl": 2.5,
+   "inr": 1.0,
+   "scr_mgdl": 1.2,
+   "na_mmol": 131,
+   "albumin_gdl": 3.8,
+   "sex": "M",
+   "dialysis": false
+  }
+ },
+ {
+  "id": 60,
+  "calc": "meld3",
+  "inputs": {
+   "bili_mgdl": 4.2,
+   "inr": 1.8,
+   "scr_mgdl": 1.9,
+   "na_mmol": 128,
+   "albumin_gdl": 2.6,
+   "sex": "F",
+   "dialysis": false
+  }
+ },
+ {
+  "id": 61,
+  "calc": "meld3",
+  "inputs": {
+   "bili_mgdl": 0.8,
+   "inr": 1.2,
+   "scr_mgdl": 0.9,
+   "na_mmol": 140,
+   "albumin_gdl": 1.0,
+   "sex": "F",
+   "dialysis": true
+  }
+ },
+ {
+  "id": 62,
+  "calc": "fib4",
+  "inputs": {
+   "age": 50,
+   "ast_ul": 40,
+   "alt_ul": 36,
+   "platelets_1e9l": 200
+  }
+ },
+ {
+  "id": 63,
+  "calc": "fib4",
+  "inputs": {
+   "age": 70,
+   "ast_ul": 80,
+   "alt_ul": 50,
+   "platelets_1e9l": 100
+  }
+ },
+ {
+  "id": 64,
+  "calc": "fib4",
+  "inputs": {
+   "age": 30,
+   "ast_ul": 25,
+   "alt_ul": 25,
+   "platelets_1e9l": 300
+  }
+ },
+ {
+  "id": 65,
+  "calc": "corrected_calcium",
+  "inputs": {
+   "ca_mgdl": 8.0,
+   "albumin_gdl": 2.0
+  }
+ },
+ {
+  "id": 66,
+  "calc": "corrected_calcium",
+  "inputs": {
+   "ca_mgdl": 9.5,
+   "albumin_gdl": 4.5
+  }
+ },
+ {
+  "id": 67,
+  "calc": "corrected_calcium",
+  "inputs": {
+   "ca_mgdl": 7.2,
+   "albumin_gdl": 3.1
+  }
+ },
+ {
+  "id": 68,
+  "calc": "corrected_sodium_katz",
+  "inputs": {
+   "na_mmol": 130,
+   "glucose_mgdl": 600
+  }
+ },
+ {
+  "id": 69,
+  "calc": "corrected_sodium_katz",
+  "inputs": {
+   "na_mmol": 140,
+   "glucose_mgdl": 100
+  }
+ },
+ {
+  "id": 70,
+  "calc": "corrected_sodium_katz",
+  "inputs": {
+   "na_mmol": 125,
+   "glucose_mgdl": 80
+  }
+ },
+ {
+  "id": 71,
+  "calc": "corrected_sodium_hillier",
+  "inputs": {
+   "na_mmol": 130,
+   "glucose_mgdl": 600
+  }
+ },
+ {
+  "id": 72,
+  "calc": "corrected_sodium_hillier",
+  "inputs": {
+   "na_mmol": 140,
+   "glucose_mgdl": 100
+  }
+ },
+ {
+  "id": 73,
+  "calc": "corrected_sodium_hillier",
+  "inputs": {
+   "na_mmol": 125,
+   "glucose_mgdl": 80
+  }
+ }
+]
