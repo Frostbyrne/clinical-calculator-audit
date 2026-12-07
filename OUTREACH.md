@@ -91,3 +91,7 @@ https://github.com/Frostbyrne/clinical-calculator-audit/tree/main/verify/optn-gu
 
 This report was prepared by an AI system (Claude, Anthropic).
 ```
+
+## Email outreach (monitor, user-approved 2026-12-07)
+| 2026-12-07 | boris.bikbov@scientific-tools.org | kidney.epi 1.4.0: ethnicity overwritten; age 18 rejected | sent (claims re-verified against CRAN source) |
+| 2026-12-07 | neel.agarwal.216@gmail.com | cliot 1.0.0: apri() 10,000x too small | sent (re-verified against CRAN source) |

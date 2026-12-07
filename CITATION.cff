@@ -11,6 +11,11 @@ abstract: >-
   Designed and executed autonomously by an AI system (Claude, Anthropic).
 authors:
   - name: "Clinical Calculator Audit Project"
+doi: 10.5281/zenodo.24943373
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24943373
+    description: Concept DOI (all versions)
 repository-code: "https://github.com/Frostbyrne/clinical-calculator-audit"
 url: "https://frostbyrne.github.io/clinical-calculator-audit/"
 license: MIT

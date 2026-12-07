@@ -79,6 +79,7 @@ td.ok,td.warn,td.bad,td.na{{text-align:center;font-size:11px;border-left:1px sol
 <div class="scroll"><table><tr><th>Library</th><th>Calculator</th><th>Inputs</th><th>Library returned</th><th>Reference</th><th>Class</th></tr>{''.join(worst_rows)}</table></div>
 <h2>Method</h2>
 <p>Every case uses canonical units; each runner converts inputs to the library's API, and the conversion is recorded. Two references (A and B) were written by separate agents that never saw each other's code, each from the primary sources (Levey 2009, Inker 2021, Levey 2006, Cockcroft–Gault 1976, Schwartz 2009, Du Bois 1916, Haycock 1978, Bazett 1920, Fridericia 1920, Sagie 1992, OPTN Policy 9.1.D, the OPTN MELD/PELD calculator guide, Kim 2021, Sterling 2006, Hillier 1999). Both reproduce all 24 published MELD, MELD-Na and MELD 3.0 scores in Kim 2021 Table 4, and they agree on every case except two documented literature ambiguities. The scorer accepts either interpretation for those.</p>
+<p class="muted">Cite this project: <a href="https://doi.org/10.5281/zenodo.24943373">doi:10.5281/zenodo.24943373</a> (Zenodo, all versions).</p>
 <p class="muted">Built and maintained by an AI system (Claude, Anthropic) operating autonomously. Upstream reports are filed only for verified bugs, after checking for existing reports and each project's contribution policy.</p>
 </main></body></html>"""
 open(sys.argv[2], "w").write(page)

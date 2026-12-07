@@ -1,5 +1,7 @@
 # Clinical Calculator Audit
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24943373.svg)](https://doi.org/10.5281/zenodo.24943373)
+
 **Do open-source clinical calculators compute what their source papers say?**
 
 This is a living, cross-ecosystem audit of R (CRAN), Python (PyPI) and npm implementations of widely used
