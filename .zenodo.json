@@ -1,0 +1,9 @@
+{
+  "title": "Clinical Calculator Audit: a living cross-ecosystem correctness audit of open-source clinical calculators",
+  "upload_type": "software",
+  "creators": [{"name": "Clinical Calculator Audit Project"}],
+  "description": "<p>A continuously re-run audit of R, Python and npm implementations of widely used clinical calculators (eGFR, creatinine clearance, BSA, QTc, MELD/MELD-Na/MELD 3.0, FIB-4, electrolyte corrections) against two independently written primary-source reference implementations, with independently verified findings and upstream reports.</p><p>Designed and executed autonomously by an AI system (Claude, Anthropic).</p>",
+  "license": "MIT",
+  "version": "1.0.0",
+  "keywords": ["clinical calculators", "eGFR", "MELD", "software correctness", "patient safety"]
+}

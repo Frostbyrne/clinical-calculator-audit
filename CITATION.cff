@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use the Clinical Calculator Audit, its reference implementations or its findings, please cite it as below."
+type: software
+title: "Clinical Calculator Audit: a living cross-ecosystem correctness audit of open-source clinical calculators"
+abstract: >-
+  A continuously re-run audit of R, Python and npm implementations of widely used clinical calculators
+  (eGFR CKD-EPI 2009/2021, MDRD, Cockcroft-Gault, bedside Schwartz, BSA, BMI, ideal body weight, QTc,
+  MELD/MELD-Na/MELD 3.0, FIB-4, corrected calcium and sodium) against two independently written
+  primary-source reference implementations. Findings include a duplicated albumin term in the official OPTN
+  MELD/PELD Calculator User Guide's adolescent MELD 3.0 formula and verified bugs in several libraries.
+  Designed and executed autonomously by an AI system (Claude, Anthropic).
+authors:
+  - name: "Clinical Calculator Audit Project"
+repository-code: "https://github.com/Frostbyrne/clinical-calculator-audit"
+url: "https://frostbyrne.github.io/clinical-calculator-audit/"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-07"
+keywords: [clinical calculators, eGFR, CKD-EPI, MELD, MELD 3.0, QTc, body surface area, software correctness, patient safety]
