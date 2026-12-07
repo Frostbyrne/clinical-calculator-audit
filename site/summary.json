@@ -1,0 +1,975 @@
+{
+ "ref_disagreements": [],
+ "libs": {
+  "npm-ceddcozum": {
+   "per_calc": {
+    "bsa_dubois": {
+     "rounded": 30
+    },
+    "bsa_mosteller": {
+     "rounded": 29,
+     "exact": 1
+    },
+    "bsa_haycock": {
+     "rounded": 30
+    },
+    "corrected_sodium_katz": {
+     "exact": 12
+    }
+   },
+   "worst": {},
+   "stage_changes": {}
+  },
+  "npm-clixa-core": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "rounded": 140
+    },
+    "crcl_cg": {
+     "rounded": 72
+    },
+    "bsa_mosteller": {
+     "rounded": 29,
+     "exact": 1
+    },
+    "bmi": {
+     "exact": 6,
+     "rounded": 24
+    },
+    "ibw_devine": {
+     "exact": 2,
+     "rounded": 8
+    },
+    "qtc_bazett": {
+     "rounded": 16,
+     "exact": 4
+    },
+    "qtc_fridericia": {
+     "rounded": 16,
+     "exact": 4
+    },
+    "meld_na": {
+     "exact": 321
+    },
+    "corrected_calcium": {
+     "exact": 16
+    },
+    "corrected_sodium_katz": {
+     "exact": 12
+    }
+   },
+   "worst": {},
+   "stage_changes": {}
+  },
+  "npm-medcalc": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "rounded": 140
+    }
+   },
+   "worst": {},
+   "stage_changes": {}
+  },
+  "npm-oath-mcp": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "rounded": 140
+    },
+    "crcl_cg": {
+     "rounded": 72
+    },
+    "bsa_dubois": {
+     "rounded": 30
+    },
+    "bsa_mosteller": {
+     "rounded": 29,
+     "exact": 1
+    },
+    "bmi": {
+     "exact": 6,
+     "rounded": 24
+    },
+    "ibw_devine": {
+     "exact": 2,
+     "rounded": 8
+    },
+    "meld3": {
+     "exact": 1153
+    },
+    "fib4": {
+     "rounded": 81
+    },
+    "corrected_calcium": {
+     "exact": 16
+    }
+   },
+   "worst": {},
+   "stage_changes": {}
+  },
+  "npm-periop-calculators": {
+   "per_calc": {
+    "bmi": {
+     "exact": 6,
+     "rounded": 24
+    },
+    "meld_classic": {
+     "exact": 92,
+     "minor": 9,
+     "major": 27
+    }
+   },
+   "worst": {
+    "meld_classic": {
+     "id": 2538,
+     "inputs": {
+      "bili_mgdl": 12.0,
+      "inr": 0.9,
+      "scr_mgdl": 0.6,
+      "dialysis": false
+     },
+     "got": 12,
+     "ref": 16.0,
+     "rel": 0.25,
+     "class": "major"
+    }
+   },
+   "stage_changes": {}
+  },
+  "npm-precisa-saude-calculadoras-clinicas": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "exact": 140
+    },
+    "bmi": {
+     "exact": 30
+    },
+    "fib4": {
+     "exact": 81
+    }
+   },
+   "worst": {},
+   "stage_changes": {}
+  },
+  "py-clincalc": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "rounded": 140
+    },
+    "crcl_cg": {
+     "rounded": 72
+    },
+    "bsa_mosteller": {
+     "rounded": 29,
+     "exact": 1
+    },
+    "bmi": {
+     "error": 5,
+     "exact": 5,
+     "rounded": 20
+    },
+    "ibw_devine": {
+     "exact": 2,
+     "rounded": 8
+    },
+    "qtc_bazett": {
+     "rounded": 16,
+     "exact": 4
+    },
+    "qtc_fridericia": {
+     "rounded": 16,
+     "exact": 4
+    },
+    "qtc_framingham": {
+     "exact": 8,
+     "rounded": 12
+    },
+    "qtc_hodges": {
+     "exact": 12,
+     "rounded": 8
+    },
+    "meld_classic": {
+     "exact": 128
+    },
+    "meld3": {
+     "exact": 1153
+    },
+    "fib4": {
+     "rounded": 81
+    },
+    "corrected_calcium": {
+     "exact": 16
+    },
+    "corrected_sodium_katz": {
+     "exact": 12
+    },
+    "corrected_sodium_hillier": {
+     "exact": 12
+    }
+   },
+   "worst": {
+    "bmi": {
+     "id": 1073,
+     "inputs": {
+      "weight_kg": 3.5,
+      "height_cm": 50
+     },
+     "got": "ERR:ValueError: invalid input: weight_kg must be finite and between 20 and 500",
+     "ref": 14.0,
+     "rel": Infinity,
+     "class": "error"
+    }
+   },
+   "stage_changes": {}
+  },
+  "py-clincalc__unrounded": {
+   "per_calc": {
+    "bsa_mosteller": {
+     "exact": 30
+    },
+    "meld_classic": {
+     "exact": 123,
+     "major": 5
+    },
+    "meld3": {
+     "exact": 1112,
+     "minor": 17,
+     "major": 24
+    }
+   },
+   "worst": {
+    "meld3": {
+     "id": 2925,
+     "inputs": {
+      "bili_mgdl": 12.0,
+      "inr": 3.5,
+      "scr_mgdl": 4.5,
+      "na_mmol": 122,
+      "albumin_gdl": 4.0,
+      "sex": "F",
+      "dialysis": false
+     },
+     "got": 44.970799451029485,
+     "ref": 40.0,
+     "rel": 0.12426998627573713,
+     "class": "major"
+    },
+    "meld_classic": {
+     "id": 2839,
+     "inputs": {
+      "bili_mgdl": 12.0,
+      "inr": 3.5,
+      "scr_mgdl": 0.6,
+      "dialysis": true
+     },
+     "got": 43.120729419264116,
+     "ref": 40.0,
+     "rel": 0.07801823548160289,
+     "class": "major"
+    }
+   },
+   "stage_changes": {}
+  },
+  "py-edc-egfr": {
+   "per_calc": {
+    "egfr_ckdepi2009": {
+     "exact": 280
+    },
+    "crcl_cg": {
+     "minor": 36,
+     "major": 36
+    }
+   },
+   "worst": {
+    "crcl_cg": {
+     "id": 985,
+     "inputs": {
+      "scr_mgdl": 0.6,
+      "age": 25,
+      "sex": "F",
+      "weight_kg": 120
+     },
+     "got": 273.18489470409685,
+     "ref": 271.52777777777777,
+     "rel": 0.006102937017645705,
+     "class": "major"
+    }
+   },
+   "stage_changes": {}
+  },
+  "py-heval": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "exact": 140
+    },
+    "egfr_ckdepi2009": {
+     "minor": 112,
+     "major": 168
+    },
+    "egfr_mdrd175": {
+     "exact": 140,
+     "minor": 140
+    },
+    "crcl_cg": {
+     "exact": 72
+    },
+    "egfr_schwartz_bedside": {
+     "exact": 16
+    },
+    "bsa_dubois": {
+     "exact": 30
+    },
+    "bmi": {
+     "exact": 30
+    },
+    "corrected_sodium_hillier": {
+     "minor": 12
+    }
+   },
+   "worst": {
+    "egfr_ckdepi2009": {
+     "id": 900,
+     "inputs": {
+      "scr_mgdl": 6.0,
+      "age": 90,
+      "sex": "M",
+      "black": true
+     },
+     "got": 8.683460706997353,
+     "ref": 8.76252450279914,
+     "rel": 0.009022947185657547,
+     "class": "major"
+    },
+    "egfr_mdrd175": {
+     "id": 852,
+     "inputs": {
+      "scr_mgdl": 6.0,
+      "age": 18,
+      "sex": "F",
+      "black": true
+     },
+     "got": 11.051480527472533,
+     "ref": 11.0697474374353,
+     "rel": 0.0016501650165018768,
+     "class": "minor"
+    },
+    "corrected_sodium_hillier": {
+     "id": 3044,
+     "inputs": {
+      "na_mmol": 120,
+      "glucose_mgdl": 1200
+     },
+     "got": 146.37442273534637,
+     "ref": 146.4,
+     "rel": 0.00017470809189640916,
+     "class": "minor"
+    }
+   },
+   "stage_changes": {}
+  },
+  "py-medcalc": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "exact": 140
+    },
+    "egfr_mdrd175": {
+     "exact": 280
+    },
+    "bsa_mosteller": {
+     "exact": 30
+    },
+    "bmi": {
+     "exact": 30
+    },
+    "ibw_devine": {
+     "exact": 10
+    },
+    "qtc_bazett": {
+     "exact": 20
+    },
+    "qtc_fridericia": {
+     "exact": 20
+    },
+    "qtc_framingham": {
+     "exact": 20
+    },
+    "qtc_hodges": {
+     "exact": 20
+    },
+    "meld3": {
+     "exact": 1112,
+     "minor": 17,
+     "major": 24
+    },
+    "fib4": {
+     "exact": 81
+    },
+    "corrected_calcium": {
+     "exact": 16
+    },
+    "corrected_sodium_katz": {
+     "exact": 12
+    },
+    "corrected_sodium_hillier": {
+     "exact": 12
+    }
+   },
+   "worst": {
+    "meld3": {
+     "id": 2921,
+     "inputs": {
+      "bili_mgdl": 12.0,
+      "inr": 3.5,
+      "scr_mgdl": 4.5,
+      "na_mmol": 122,
+      "albumin_gdl": 1.2,
+      "sex": "F",
+      "dialysis": false
+     },
+     "got": 45,
+     "ref": 40.0,
+     "rel": 0.125,
+     "class": "major"
+    }
+   },
+   "stage_changes": {}
+  },
+  "py-medcalc_server": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "exact": 140
+    },
+    "bsa_mosteller": {
+     "rounded": 29,
+     "exact": 1
+    },
+    "bmi": {
+     "exact": 6,
+     "rounded": 24
+    },
+    "ibw_devine": {
+     "exact": 2,
+     "rounded": 8
+    },
+    "qtc_bazett": {
+     "rounded": 16,
+     "exact": 4
+    },
+    "qtc_fridericia": {
+     "rounded": 16,
+     "exact": 4
+    },
+    "qtc_framingham": {
+     "exact": 20
+    },
+    "qtc_hodges": {
+     "exact": 16,
+     "rounded": 4
+    },
+    "meld3": {
+     "exact": 1112,
+     "minor": 17,
+     "major": 24
+    },
+    "corrected_calcium": {
+     "exact": 16
+    },
+    "corrected_sodium_katz": {
+     "exact": 12
+    },
+    "corrected_sodium_hillier": {
+     "exact": 12
+    }
+   },
+   "worst": {
+    "meld3": {
+     "id": 2921,
+     "inputs": {
+      "bili_mgdl": 12.0,
+      "inr": 3.5,
+      "scr_mgdl": 4.5,
+      "na_mmol": 122,
+      "albumin_gdl": 1.2,
+      "sex": "F",
+      "dialysis": false
+     },
+     "got": 45,
+     "ref": 40.0,
+     "rel": 0.125,
+     "class": "major"
+    }
+   },
+   "stage_changes": {}
+  },
+  "py-medimetry": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "exact": 140
+    },
+    "egfr_ckdepi2009": {
+     "exact": 280
+    },
+    "egfr_mdrd175": {
+     "exact": 280
+    },
+    "crcl_cg": {
+     "exact": 72
+    },
+    "bsa_dubois": {
+     "exact": 30
+    },
+    "bsa_mosteller": {
+     "exact": 30
+    },
+    "bsa_haycock": {
+     "exact": 30
+    },
+    "bsa_gehan_george": {
+     "exact": 30
+    },
+    "bsa_boyd": {
+     "minor": 30
+    },
+    "bmi": {
+     "exact": 30
+    },
+    "qtc_bazett": {
+     "exact": 20
+    },
+    "qtc_fridericia": {
+     "exact": 20
+    },
+    "qtc_framingham": {
+     "exact": 20
+    },
+    "qtc_hodges": {
+     "exact": 20
+    },
+    "corrected_calcium": {
+     "major": 8,
+     "exact": 4,
+     "rounded": 4
+    }
+   },
+   "worst": {
+    "bsa_boyd": {
+     "id": 1138,
+     "inputs": {
+      "weight_kg": 50,
+      "height_cm": 110
+     },
+     "got": 1.338602673643048,
+     "ref": 1.3384631365865243,
+     "rel": 0.00010425169936294935,
+     "class": "minor"
+    },
+    "corrected_calcium": {
+     "id": 3021,
+     "inputs": {
+      "ca_mgdl": 7.0,
+      "albumin_gdl": 1.5
+     },
+     "got": 9.5,
+     "ref": 9.0,
+     "rel": 0.05555555555555555,
+     "class": "major"
+    }
+   },
+   "stage_changes": {}
+  },
+  "r-admiral": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "exact": 140
+    },
+    "egfr_mdrd175": {
+     "exact": 280
+    },
+    "crcl_cg": {
+     "exact": 72
+    },
+    "bsa_dubois": {
+     "exact": 30
+    },
+    "bsa_mosteller": {
+     "exact": 30
+    },
+    "bsa_haycock": {
+     "exact": 30
+    },
+    "bsa_gehan_george": {
+     "exact": 30
+    },
+    "bsa_boyd": {
+     "exact": 30
+    },
+    "bmi": {
+     "exact": 30
+    },
+    "qtc_bazett": {
+     "exact": 20
+    },
+    "qtc_fridericia": {
+     "exact": 20
+    },
+    "qtc_framingham": {
+     "exact": 20
+    }
+   },
+   "worst": {},
+   "stage_changes": {}
+  },
+  "r-amscorer": {
+   "per_calc": {
+    "meld_classic": {
+     "exact": 128
+    },
+    "meld_na": {
+     "exact": 321
+    },
+    "meld3": {
+     "exact": 1152
+    }
+   },
+   "worst": {},
+   "stage_changes": {}
+  },
+  "r-clinPK": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "exact": 140
+    },
+    "egfr_ckdepi2009": {
+     "exact": 280
+    },
+    "egfr_mdrd175": {
+     "exact": 280
+    },
+    "egfr_mdrd186": {
+     "exact": 280
+    },
+    "crcl_cg": {
+     "exact": 72
+    },
+    "egfr_schwartz_bedside": {
+     "exact": 16
+    },
+    "bsa_dubois": {
+     "exact": 30
+    },
+    "bsa_mosteller": {
+     "exact": 30
+    },
+    "bsa_haycock": {
+     "exact": 30
+    },
+    "bsa_gehan_george": {
+     "exact": 30
+    },
+    "bsa_boyd": {
+     "exact": 30
+    },
+    "bmi": {
+     "exact": 30
+    },
+    "ibw_devine": {
+     "exact": 10
+    }
+   },
+   "worst": {},
+   "stage_changes": {}
+  },
+  "r-cliot": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "rounded": 140
+    },
+    "egfr_ckdepi2009": {
+     "rounded": 280
+    },
+    "egfr_mdrd175": {
+     "rounded": 280
+    },
+    "crcl_cg": {
+     "rounded": 72
+    },
+    "egfr_schwartz_bedside": {
+     "exact": 3,
+     "rounded": 13
+    },
+    "bsa_dubois": {
+     "rounded": 30
+    },
+    "bsa_mosteller": {
+     "rounded": 29,
+     "exact": 1
+    },
+    "bsa_haycock": {
+     "rounded": 30
+    },
+    "bsa_gehan_george": {
+     "rounded": 30
+    },
+    "bsa_boyd": {
+     "rounded": 30
+    },
+    "bmi": {
+     "exact": 6,
+     "rounded": 24
+    },
+    "ibw_devine": {
+     "exact": 2,
+     "rounded": 8
+    },
+    "qtc_bazett": {
+     "rounded": 16,
+     "exact": 4
+    },
+    "qtc_fridericia": {
+     "rounded": 16,
+     "exact": 4
+    },
+    "qtc_framingham": {
+     "exact": 8,
+     "rounded": 12
+    },
+    "qtc_hodges": {
+     "exact": 12,
+     "rounded": 8
+    },
+    "meld_classic": {
+     "exact": 128
+    },
+    "meld_na": {
+     "exact": 288,
+     "minor": 33
+    },
+    "fib4": {
+     "exact": 81
+    },
+    "corrected_calcium": {
+     "exact": 16
+    },
+    "corrected_sodium_katz": {
+     "exact": 12
+    },
+    "corrected_sodium_hillier": {
+     "exact": 12
+    }
+   },
+   "worst": {
+    "meld_na": {
+     "id": 2343,
+     "inputs": {
+      "bili_mgdl": 3.0,
+      "inr": 1.7,
+      "scr_mgdl": 0.6,
+      "na_mmol": 137,
+      "dialysis": false
+     },
+     "got": 16,
+     "ref": 17.0,
+     "rel": 0.058823529411764705,
+     "class": "minor"
+    }
+   },
+   "stage_changes": {}
+  },
+  "r-egfr": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "exact": 140
+    },
+    "egfr_ckdepi2009": {
+     "exact": 280
+    },
+    "egfr_mdrd175": {
+     "exact": 280
+    },
+    "crcl_cg": {
+     "exact": 72
+    },
+    "egfr_schwartz_bedside": {
+     "exact": 16
+    },
+    "bsa_dubois": {
+     "exact": 30
+    },
+    "bsa_mosteller": {
+     "exact": 30
+    },
+    "bsa_haycock": {
+     "exact": 30
+    }
+   },
+   "worst": {},
+   "stage_changes": {}
+  },
+  "r-epocakir": {
+   "per_calc": {
+    "egfr_ckdepi2009": {
+     "exact": 280
+    },
+    "egfr_schwartz_bedside": {
+     "exact": 16
+    }
+   },
+   "worst": {},
+   "stage_changes": {}
+  },
+  "r-kidney.epi": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "error": 28,
+     "rounded": 112
+    },
+    "egfr_ckdepi2009": {
+     "error": 56,
+     "rounded": 64,
+     "minor": 160
+    },
+    "egfr_mdrd175": {
+     "error": 56,
+     "rounded": 224
+    },
+    "egfr_mdrd186": {
+     "error": 56,
+     "rounded": 115,
+     "minor": 109
+    },
+    "crcl_cg": {
+     "rounded": 72
+    },
+    "egfr_schwartz_bedside": {
+     "exact": 7,
+     "minor": 1,
+     "rounded": 8
+    }
+   },
+   "worst": {
+    "egfr_ckdepi2021": {
+     "id": 0,
+     "inputs": {
+      "scr_mgdl": 0.3,
+      "age": 18,
+      "sex": "M"
+     },
+     "got": "ERR:library returned NA [warnings: For age the following incorrect values were detected and excluded from calculations (substituted with NA): 2 values are lower or equal than 18 Scientific-Tools.Org takes precision seriously.]",
+     "ref": 176.9134397738269,
+     "rel": Infinity,
+     "class": "error"
+    },
+    "egfr_ckdepi2009": {
+     "id": 1,
+     "inputs": {
+      "scr_mgdl": 0.3,
+      "age": 18,
+      "sex": "M",
+      "black": false
+     },
+     "got": "ERR:library returned NA [warnings: For age the following incorrect values were detected and excluded from calculations (substituted with NA): 2 values are lower or equal than 18 Scientific-Tools.Org takes precision seriously.]",
+     "ref": 195.16521810322578,
+     "rel": Infinity,
+     "class": "error"
+    },
+    "egfr_mdrd175": {
+     "id": 2,
+     "inputs": {
+      "scr_mgdl": 0.3,
+      "age": 18,
+      "sex": "M",
+      "black": false
+     },
+     "got": "ERR:library returned NA [warnings: For age the following incorrect values were detected and excluded from calculations (substituted with NA): 2 values are lower or equal than 18 Scientific-Tools.Org takes precision seriously.]",
+     "ref": 390.498888631936,
+     "rel": Infinity,
+     "class": "error"
+    },
+    "egfr_mdrd186": {
+     "id": 3,
+     "inputs": {
+      "scr_mgdl": 0.3,
+      "age": 18,
+      "sex": "M",
+      "black": false
+     },
+     "got": "ERR:library returned NA [warnings: For age the following incorrect values were detected and excluded from calculations (substituted with NA): 2 values are lower or equal than 18 Scientific-Tools.Org takes precision seriously.]",
+     "ref": 415.0445330602291,
+     "rel": Infinity,
+     "class": "error"
+    },
+    "egfr_schwartz_bedside": {
+     "id": 1055,
+     "inputs": {
+      "scr_mgdl": 0.2,
+      "height_cm": 175
+     },
+     "got": 361.38,
+     "ref": 361.37499999999994,
+     "rel": 1.3836042891877681e-05,
+     "class": "minor"
+    }
+   },
+   "stage_changes": {}
+  },
+  "r-nephro": {
+   "per_calc": {
+    "egfr_ckdepi2021": {
+     "exact": 140
+    },
+    "egfr_ckdepi2009": {
+     "exact": 280
+    },
+    "egfr_mdrd175": {
+     "exact": 280
+    },
+    "egfr_mdrd186": {
+     "exact": 280
+    },
+    "crcl_cg": {
+     "exact": 72
+    },
+    "egfr_schwartz_bedside": {
+     "exact": 16
+    }
+   },
+   "worst": {},
+   "stage_changes": {}
+  },
+  "r-transplantr": {
+   "per_calc": {
+    "egfr_ckdepi2009": {
+     "exact": 280
+    },
+    "egfr_mdrd186": {
+     "exact": 280
+    },
+    "crcl_cg": {
+     "exact": 72
+    },
+    "egfr_schwartz_bedside": {
+     "exact": 16
+    },
+    "meld_classic": {
+     "exact": 123,
+     "major": 5
+    }
+   },
+   "worst": {
+    "meld_classic": {
+     "id": 2839,
+     "inputs": {
+      "bili_mgdl": 12.0,
+      "inr": 3.5,
+      "scr_mgdl": 0.6,
+      "dialysis": true
+     },
+     "got": 43.120729419,
+     "ref": 40.0,
+     "rel": 0.078018235475,
+     "class": "major"
+    }
+   },
+   "stage_changes": {}
+  }
+ }
+}
