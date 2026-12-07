@@ -1,0 +1,359 @@
+[
+ {
+  "id": 2001,
+  "calc": "child_pugh",
+  "inputs": {
+   "bili_mgdl": 1.5,
+   "albumin_gdl": 3.8,
+   "inr": 1.2,
+   "ascites": "none",
+   "encephalopathy": "none"
+  }
+ },
+ {
+  "id": 2002,
+  "calc": "child_pugh",
+  "inputs": {
+   "bili_mgdl": 2.0,
+   "albumin_gdl": 3.5,
+   "inr": 1.7,
+   "ascites": "mild",
+   "encephalopathy": "grade1-2"
+  }
+ },
+ {
+  "id": 2003,
+  "calc": "child_pugh",
+  "inputs": {
+   "bili_mgdl": 3.5,
+   "albumin_gdl": 2.5,
+   "inr": 2.5,
+   "ascites": "moderate-severe",
+   "encephalopathy": "grade3-4"
+  }
+ },
+ {
+  "id": 2004,
+  "calc": "child_pugh",
+  "inputs": {
+   "bili_mgdl": 3.0,
+   "albumin_gdl": 2.8,
+   "inr": 2.3,
+   "ascites": "none",
+   "encephalopathy": "none"
+  }
+ },
+ {
+  "id": 2010,
+  "calc": "apri",
+  "inputs": {
+   "ast_ul": 80,
+   "ast_uln_ul": 40,
+   "platelets_1e9l": 200
+  }
+ },
+ {
+  "id": 2011,
+  "calc": "apri",
+  "inputs": {
+   "ast_ul": 120,
+   "ast_uln_ul": 35,
+   "platelets_1e9l": 90
+  }
+ },
+ {
+  "id": 2012,
+  "calc": "apri",
+  "inputs": {
+   "ast_ul": 30,
+   "ast_uln_ul": 50,
+   "platelets_1e9l": 250
+  }
+ },
+ {
+  "id": 2020,
+  "calc": "ldl_friedewald",
+  "inputs": {
+   "tc_mgdl": 200,
+   "hdl_mgdl": 50,
+   "tg_mgdl": 150
+  }
+ },
+ {
+  "id": 2021,
+  "calc": "ldl_friedewald",
+  "inputs": {
+   "tc_mgdl": 180,
+   "hdl_mgdl": 40,
+   "tg_mgdl": 350
+  }
+ },
+ {
+  "id": 2022,
+  "calc": "ldl_friedewald",
+  "inputs": {
+   "tc_mgdl": 250,
+   "hdl_mgdl": 45,
+   "tg_mgdl": 450
+  }
+ },
+ {
+  "id": 2023,
+  "calc": "ldl_friedewald",
+  "inputs": {
+   "tc_mgdl": 150,
+   "hdl_mgdl": 60,
+   "tg_mgdl": 500
+  }
+ },
+ {
+  "id": 2030,
+  "calc": "ldl_sampson",
+  "inputs": {
+   "tc_mgdl": 200,
+   "hdl_mgdl": 50,
+   "tg_mgdl": 150
+  }
+ },
+ {
+  "id": 2031,
+  "calc": "ldl_sampson",
+  "inputs": {
+   "tc_mgdl": 180,
+   "hdl_mgdl": 40,
+   "tg_mgdl": 350
+  }
+ },
+ {
+  "id": 2032,
+  "calc": "ldl_sampson",
+  "inputs": {
+   "tc_mgdl": 250,
+   "hdl_mgdl": 45,
+   "tg_mgdl": 450
+  }
+ },
+ {
+  "id": 2033,
+  "calc": "ldl_sampson",
+  "inputs": {
+   "tc_mgdl": 150,
+   "hdl_mgdl": 60,
+   "tg_mgdl": 500
+  }
+ },
+ {
+  "id": 2040,
+  "calc": "anion_gap",
+  "inputs": {
+   "na_mmol": 140,
+   "cl_mmol": 104,
+   "hco3_mmol": 24
+  }
+ },
+ {
+  "id": 2041,
+  "calc": "anion_gap",
+  "inputs": {
+   "na_mmol": 135,
+   "cl_mmol": 100,
+   "hco3_mmol": 15
+  }
+ },
+ {
+  "id": 2042,
+  "calc": "anion_gap",
+  "inputs": {
+   "na_mmol": 145.5,
+   "cl_mmol": 101.2,
+   "hco3_mmol": 22.7
+  }
+ },
+ {
+  "id": 2050,
+  "calc": "serum_osmolality",
+  "inputs": {
+   "na_mmol": 140,
+   "glucose_mgdl": 100,
+   "bun_mgdl": 14
+  }
+ },
+ {
+  "id": 2051,
+  "calc": "serum_osmolality",
+  "inputs": {
+   "na_mmol": 130,
+   "glucose_mgdl": 540,
+   "bun_mgdl": 56
+  }
+ },
+ {
+  "id": 2052,
+  "calc": "serum_osmolality",
+  "inputs": {
+   "na_mmol": 150,
+   "glucose_mgdl": 90,
+   "bun_mgdl": 0
+  }
+ },
+ {
+  "id": 2060,
+  "calc": "curb65",
+  "inputs": {
+   "confusion": false,
+   "bun_mgdl": 15,
+   "rr": 20,
+   "sbp": 120,
+   "dbp": 80,
+   "age": 50
+  }
+ },
+ {
+  "id": 2061,
+  "calc": "curb65",
+  "inputs": {
+   "confusion": true,
+   "bun_mgdl": 25,
+   "rr": 32,
+   "sbp": 85,
+   "dbp": 55,
+   "age": 70
+  }
+ },
+ {
+  "id": 2062,
+  "calc": "curb65",
+  "inputs": {
+   "confusion": false,
+   "bun_mgdl": 19.5,
+   "rr": 30,
+   "sbp": 95,
+   "dbp": 60,
+   "age": 65
+  }
+ },
+ {
+  "id": 2063,
+  "calc": "curb65",
+  "inputs": {
+   "confusion": false,
+   "bun_mgdl": 19,
+   "rr": 29,
+   "sbp": 90,
+   "dbp": 61,
+   "age": 64
+  }
+ },
+ {
+  "id": 2070,
+  "calc": "cha2ds2_vasc",
+  "inputs": {
+   "age": 50,
+   "sex": "M",
+   "chf": false,
+   "htn": false,
+   "stroke_tia": false,
+   "vascular": false,
+   "diabetes": false
+  }
+ },
+ {
+  "id": 2071,
+  "calc": "cha2ds2_vasc",
+  "inputs": {
+   "age": 70,
+   "sex": "F",
+   "chf": true,
+   "htn": true,
+   "stroke_tia": false,
+   "vascular": false,
+   "diabetes": true
+  }
+ },
+ {
+  "id": 2072,
+  "calc": "cha2ds2_vasc",
+  "inputs": {
+   "age": 80,
+   "sex": "F",
+   "chf": true,
+   "htn": true,
+   "stroke_tia": true,
+   "vascular": true,
+   "diabetes": true
+  }
+ },
+ {
+  "id": 2073,
+  "calc": "cha2ds2_vasc",
+  "inputs": {
+   "age": 65,
+   "sex": "M",
+   "chf": false,
+   "htn": false,
+   "stroke_tia": true,
+   "vascular": false,
+   "diabetes": false
+  }
+ },
+ {
+  "id": 2080,
+  "calc": "has_bled",
+  "inputs": {
+   "htn_uncontrolled": false,
+   "abnormal_renal": false,
+   "abnormal_liver": false,
+   "stroke": false,
+   "bleeding": false,
+   "labile_inr": false,
+   "drugs": false,
+   "alcohol": false,
+   "age": 60
+  }
+ },
+ {
+  "id": 2081,
+  "calc": "has_bled",
+  "inputs": {
+   "htn_uncontrolled": true,
+   "abnormal_renal": true,
+   "abnormal_liver": true,
+   "stroke": true,
+   "bleeding": true,
+   "labile_inr": true,
+   "drugs": true,
+   "alcohol": true,
+   "age": 70
+  }
+ },
+ {
+  "id": 2082,
+  "calc": "has_bled",
+  "inputs": {
+   "htn_uncontrolled": true,
+   "abnormal_renal": false,
+   "abnormal_liver": false,
+   "stroke": true,
+   "bleeding": false,
+   "labile_inr": false,
+   "drugs": false,
+   "alcohol": false,
+   "age": 65
+  }
+ },
+ {
+  "id": 2083,
+  "calc": "has_bled",
+  "inputs": {
+   "htn_uncontrolled": false,
+   "abnormal_renal": false,
+   "abnormal_liver": false,
+   "stroke": false,
+   "bleeding": false,
+   "labile_inr": false,
+   "drugs": true,
+   "alcohol": true,
+   "age": 66
+  }
+ }
+]

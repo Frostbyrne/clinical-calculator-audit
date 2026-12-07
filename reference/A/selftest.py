@@ -222,7 +222,9 @@ SPEC_IDS = ["egfr_ckdepi2009", "egfr_ckdepi2021", "egfr_mdrd175", "egfr_mdrd186"
             "bsa_boyd", "bmi", "ibw_devine", "qtc_bazett", "qtc_fridericia", "qtc_framingham",
             "qtc_hodges", "meld_classic", "meld_na", "meld3", "fib4", "corrected_calcium",
             "corrected_sodium_katz", "corrected_sodium_hillier"]
-check_true("all 24 SPEC ids implemented", sorted(SPEC_IDS) == sorted(ref.CALC_IDS),
+SPEC_IDS += ["child_pugh", "apri", "ldl_friedewald", "ldl_sampson", "anion_gap",
+             "serum_osmolality", "curb65", "cha2ds2_vasc", "has_bled"]  # v2 additions
+check_true("all 33 SPEC ids (24 v1 + 9 v2) implemented", sorted(SPEC_IDS) == sorted(ref.CALC_IDS),
            str(set(SPEC_IDS) ^ set(ref.CALC_IDS)))
 
 # Kim 2021 Table 4 case 1 discriminates the two MELD-Na pipelines: the
@@ -240,6 +242,131 @@ for i, (sex, bili, na, inr, cr, alb, p_meld, p_na, p_m3) in enumerate(KIM_T4, 1)
           f"continuous {d['continuous']:.3f} | optn pre-round {d['optn_pre_final_round']:.3f} -> {d['optn_rounded']} | pub {p_na}")
     m3 = calc("meld3", {"bili_mgdl": bili, "inr": inr, "scr_mgdl": cr, "na_mmol": na, "albumin_gdl": alb, "sex": sex})
     print(f"          MELD3 unrounded {m3['unrounded']:.3f} pub {p_m3}")
+
+# =====================================================================
+# 3. v2 additions (SPEC.md "v2 additions"); sources in SOURCES.md
+# =====================================================================
+def is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+# 3a. Published worked example: anion gap.  Singapore Med J 2026 (PMC13132553,
+#     doi 10.4103/SINGAPOREMEDJ.SMJ-2026-101), Box 1:
+#     "AG=[Na+]-[Cl-]-[HCO3-]=130-66-18=46"
+check("SMJ2026 Box1 anion gap 130/66/18 = 46",
+      calc("anion_gap", {"na_mmol": 130, "cl_mmol": 66, "hco3_mmol": 18}), 46.0, 0.0)
+check("anion gap has no potassium term (extra k_mmol ignored)",
+      calc("anion_gap", {"na_mmol": 140, "cl_mmol": 104, "hco3_mmol": 24, "k_mmol": 4.0}), 12.0, 0.0)
+
+# 3b. Serum osmolality: hand arithmetic (no published worked example found)
+check("Osm 2*140 + 180/18 + 28/2.8 = 300",
+      calc("serum_osmolality", {"na_mmol": 140, "glucose_mgdl": 180, "bun_mgdl": 28}), 300.0, 1e-12)
+check("Osm 140/90/14 = 290",
+      calc("serum_osmolality", {"na_mmol": 140, "glucose_mgdl": 90, "bun_mgdl": 14}), 290.0, 1e-12)
+
+# 3c. APRI (Wai 2003): hand arithmetic (no published worked example retrieved)
+check("APRI 80/40/100 = 2.0", calc("apri", {"ast_ul": 80, "ast_uln_ul": 40, "platelets_1e9l": 100}), 2.0, 1e-12)
+check("APRI 45/35/150", calc("apri", {"ast_ul": 45, "ast_uln_ul": 35, "platelets_1e9l": 150}),
+      (45 / 35) * 100 / 150, 1e-12)
+
+# 3d. LDL: Friedewald hand arithmetic; Sampson recomputed as eq1 (VLDL) then eq2.
+#     No published numeric Sampson example was retrievable (paper body not open).
+check("Friedewald 200/50/150 = 120",
+      calc("ldl_friedewald", {"tc_mgdl": 200, "hdl_mgdl": 50, "tg_mgdl": 150}), 120.0, 1e-12)
+for tc, hdl, tg in ((200, 50, 150), (150, 40, 400), (250, 35, 800), (120, 60, 50)):
+    nonhdl = tc - hdl
+    vldl = tg / 8.56 + tg * nonhdl / 2140 - tg ** 2 / 16100       # eq 1
+    want = tc / 0.948 - hdl / 0.971 - vldl - 9.44                  # eq 2
+    check(f"Sampson two-step TC{tc}/HDL{hdl}/TG{tg}",
+          calc("ldl_sampson", {"tc_mgdl": tc, "hdl_mgdl": hdl, "tg_mgdl": tg}), want, 1e-12, rel=True)
+check("Sampson at TG=0 -> TC/0.948 - HDL/0.971 - 9.44",
+      calc("ldl_sampson", {"tc_mgdl": 180, "hdl_mgdl": 50, "tg_mgdl": 0}), 180 / 0.948 - 50 / 0.971 - 9.44, 1e-12)
+_s = calc("ldl_sampson", {"tc_mgdl": 200, "hdl_mgdl": 50, "tg_mgdl": 150})
+check_true("Sampson ~ Friedewald (within 5 mg/dL) at TC200/HDL50/TG150", abs(_s - 120) < 5, f"(Sampson {_s:.3f})")
+
+
+# 3e. Child-Pugh: range, band edges (strict vs inclusive), int type
+def cp(b, a, i, asc="none", enc="none"):
+    return calc("child_pugh", {"bili_mgdl": b, "albumin_gdl": a, "inr": i,
+                               "ascites": asc, "encephalopathy": enc})
+
+
+check("Child-Pugh minimum 5", cp(1.0, 4.0, 1.0), 5)
+check("Child-Pugh maximum 15", cp(5.0, 2.0, 3.0, "moderate-severe", "grade3-4"), 15)
+check_true("Child-Pugh returns int", is_int(cp(1.0, 4.0, 1.0)))
+for b, want in ((1.99, 1), (2.0, 2), (3.0, 2), (3.01, 3)):
+    check(f"Child-Pugh bilirubin {b} -> {want} pt", cp(b, 4.0, 1.0) - 4, want)
+for a, want in ((3.6, 1), (3.5, 2), (2.8, 2), (2.79, 3)):
+    check(f"Child-Pugh albumin {a} -> {want} pt", cp(1.0, a, 1.0) - 4, want)
+for i, want in ((1.69, 1), (1.7, 2), (2.3, 2), (2.31, 3)):
+    check(f"Child-Pugh INR {i} -> {want} pt", cp(1.0, 4.0, i) - 4, want)
+check("Child-Pugh ascites mild + enceph grade1-2 = 7", cp(1.0, 4.0, 1.0, "mild", "grade1-2"), 7)
+try:
+    cp(1.0, 4.0, 1.0, "severe")
+    check_true("Child-Pugh rejects unknown ascites label", False)
+except ValueError:
+    check_true("Child-Pugh rejects unknown ascites label", True)
+
+
+# 3f. CURB-65 (Lim 2003): edges
+def c65(conf=False, bun=10, rr=16, sbp=120, dbp=80, age=40):
+    return calc("curb65", {"confusion": conf, "bun_mgdl": bun, "rr": rr, "sbp": sbp, "dbp": dbp, "age": age})
+
+
+check("CURB-65 all normal = 0", c65(), 0)
+check("CURB-65 all present = 5", c65(True, 30, 30, 85, 50, 80), 5)
+check_true("CURB-65 returns int", is_int(c65()))
+check("CURB-65 BUN 19 -> 0 (strict >19)", c65(bun=19), 0)
+check("CURB-65 BUN 19.5 -> 1", c65(bun=19.5), 1)
+check("CURB-65 RR 29 -> 0", c65(rr=29), 0)
+check("CURB-65 RR 30 -> 1 (>=30)", c65(rr=30), 1)
+check("CURB-65 SBP 90 -> 0 (strict <90)", c65(sbp=90), 0)
+check("CURB-65 SBP 89 -> 1", c65(sbp=89), 1)
+check("CURB-65 DBP 60 -> 1 (<=60)", c65(dbp=60), 1)
+check("CURB-65 DBP 61 -> 0", c65(dbp=61), 0)
+check("CURB-65 SBP<90 and DBP<=60 count once", c65(sbp=80, dbp=50), 1)
+check("CURB-65 age 64 -> 0", c65(age=64), 0)
+check("CURB-65 age 65 -> 1 (>=65)", c65(age=65), 1)
+
+
+# 3g. CHA2DS2-VASc (Lip 2010)
+def cv(age=50, sex="M", **kw):
+    d = {"age": age, "sex": sex, "chf": False, "htn": False, "stroke_tia": False,
+         "vascular": False, "diabetes": False}
+    d.update(kw)
+    return calc("cha2ds2_vasc", d)
+
+
+check("CHA2DS2-VASc male 50 none = 0", cv(), 0)
+check("CHA2DS2-VASc female 50 none = 1", cv(sex="F"), 1)
+check("CHA2DS2-VASc age 64 = 0", cv(age=64), 0)
+check("CHA2DS2-VASc age 65 = 1", cv(age=65), 1)
+check("CHA2DS2-VASc age 74 = 1", cv(age=74), 1)
+check("CHA2DS2-VASc age 75 = 2", cv(age=75), 2)
+check("CHA2DS2-VASc stroke/TIA = 2", cv(stroke_tia=True), 2)
+check("CHA2DS2-VASc maximum 9", cv(80, "F", chf=True, htn=True, stroke_tia=True, vascular=True, diabetes=True), 9)
+check_true("CHA2DS2-VASc returns int", is_int(cv()))
+
+
+# 3h. HAS-BLED (Pisters 2010)
+HB_KEYS = ("htn_uncontrolled", "abnormal_renal", "abnormal_liver", "stroke", "bleeding",
+           "labile_inr", "drugs", "alcohol")
+
+
+def hb(age=50, **kw):
+    d = {k: False for k in HB_KEYS}
+    d["age"] = age
+    d.update(kw)
+    return calc("has_bled", d)
+
+
+check("HAS-BLED none = 0", hb(), 0)
+check("HAS-BLED age 65 = 0 (Elderly strict >65)", hb(age=65), 0)
+check("HAS-BLED age 66 = 1", hb(age=66), 1)
+check("HAS-BLED renal + liver = 2 (one point each)", hb(abnormal_renal=True, abnormal_liver=True), 2)
+check("HAS-BLED drugs + alcohol = 2 (one point each)", hb(drugs=True, alcohol=True), 2)
+check("HAS-BLED maximum 9", hb(age=70, **{k: True for k in HB_KEYS}), 9)
+check_true("HAS-BLED returns int", is_int(hb()))
 
 print(f"\n{N - len(FAILS)}/{N} checks passed")
 if FAILS:

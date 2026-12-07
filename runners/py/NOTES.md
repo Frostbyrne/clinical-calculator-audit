@@ -175,3 +175,88 @@ Behaviour of the medcalc functions:
   implementation was compared beyond my own one-line formulas in the check.
 - egfr_mdrd186, meld_na and (for most libraries) the Schwartz and Haycock/Gehan-George/Boyd ids have no Python
   implementation among these libraries except as listed above. Their results are `NA`.
+
+## v2 additions (SPEC "v2 additions", 2026-12-07)
+
+The v1 mappings were left as they were. After the v2 edits I re-ran `sample_cases.json`: `results/` and
+`raw/` are byte-identical to `sample_out/`, and every v1 provenance entry is unchanged.
+
+v2 smoke file: `sample_cases_v2.json` (33 cases, ids 2001-2083, 3-4 per v2 id, including boundary cases).
+The same file is in `runners/js/`. Output: `sample_out_v2/`. It was run with
+`CLINCALC_RUNPY_DIR=/tmp/clincalc-v2-runners/py ./run.sh sample_cases_v2.json <out>`, which built a fresh
+venv from `requirements.txt` (no new dependencies) on CPython 3.14.6. I checked every numeric output against
+my own one-line formula. Every value matched except the differences listed below, each of which is explained.
+
+**New field `runner_derived_inputs`.** Some libraries take a pre-thresholded boolean instead of the raw value,
+for example `elderly: bool` instead of age. For those calculators the runner applies the SPEC threshold
+itself, and the provenance lists the affected inputs under `runner_derived_inputs`. For those inputs the
+library is only tested on its summation, so the comparison should not credit or blame the library for that
+threshold.
+
+New constant: **BUN mg/dL → urea mmol/L = BUN / 2.8**. clincalc curb65 is the only calculator that uses it.
+
+| v2 id | clincalc | medcalc (calculator.py) | medcalc_server (__main__) | medimetry | heval |
+|---|---|---|---|---|---|
+| child_pugh | `child_pugh` (see interface defect below) | `child_pugh_score` | `child_pugh_score` | `metabolic.child_pugh_score` | — |
+| apri | — | — | — | — | — |
+| ldl_friedewald | `ldl_cholesterol` → `result.ldl_friedewald` | `ldl_calculated` | — | — | — |
+| ldl_sampson | `ldl_cholesterol` → `result.ldl_sampson_nih` | — | — | — | — |
+| anion_gap | `anion_gap` (no K, no albumin) | `serum_anion_gap` → `['Anion Gap']` | — | — | `abg.calculate_anion_gap(K=0, ctAlb=None)` |
+| serum_osmolality | — | `serum_osmolarity(ethanol=0)` | — | — | not mapped (no urea term) |
+| curb65 | `curb65` (urea = BUN/2.8) | `curb65_score` (all 4 thresholds runner-derived) | — | — | — |
+| cha2ds2_vasc | `cha2ds2vasc` (not `cha2ds2_va`) | `chads2_vasc_score` (int) | `chads2_vasc_score` → `['score']` | `cardiovasc.chads_vasc_score` | — |
+| has_bled | `hasbled` (elderly runner-derived) | `has_bled_score` (elderly runner-derived) | — | — | — |
+
+edc-egfr has no v2 calculators.
+
+### What the source shows, per library
+- **clincalc 0.5.0** (Rust source `src/calculators/*.rs` from the sdist):
+  - **Interface defect (child_pugh).** `get_schema('child_pugh')` documents encephalopathy as
+    `none|grade1-2|grade3-4`. The Rust enum is `#[serde(rename_all="kebab-case")]` on `Grade1To2`/`Grade3To4`,
+    so `calculate()` accepts only `grade1-to2|grade3-to4`. It rejects the schema's own values with
+    `unknown variant 'grade1-2'` (observed). `calculate()` also does not enforce the schema: cha2ds2vasc
+    accepted age 10 even though the schema minimum is 18. The runner passes the accepted spelling so the
+    arithmetic can be scored. The thresholds themselves match SPEC.
+  - **LDL.** One call returns Friedewald, Martin-Hopkins and Sampson-NIH, each rounded to 1 dp. Friedewald is
+    reported only when TG < 400, and Sampson only when 16 ≤ TG ≤ 800. Negative estimates are returned as `null`
+    rather than clamped. A `null` is reported as `ERR:...null...`. Sample cases 2022 (TG 450) and 2023 (TG 500,
+    Friedewald −10) are ERR for Friedewald by design. The Sampson coefficients in the source match SPEC exactly
+    (0.948, 0.971, 8.56, 2140, 16100, 9.44).
+  - **Anion gap.** Na + K − Cl − HCO3, with K = 0 when omitted. Rounded to 1 dp.
+  - **CURB-65.** Takes `urea_mmol_l`, with the threshold > 7 mmol/L. The runner converts BUN/2.8, so BUN in
+    (19, 19.6] mg/dL scores 0 where SPEC scores 1. Sample case 2062 (BUN 19.5) gives 3 instead of 4. This is
+    the urea-threshold alternative that SPEC calls SPEC-VARIANT. Age is `u8`.
+  - **CHA2DS2-VASc.** Age `u8` (non-integer age → ERR); age ≥ 75 scores 2 and ≥ 65 scores 1.
+  - **HAS-BLED.** Sums nine booleans, one of which is `elderly_over_65`, so that input is runner-derived.
+  - Not provided: APRI, serum osmolality.
+- **medcalc 0.4.0:**
+  - **Anion gap bug.** `serum_anion_gap` computes the delta ratio `/(24 − HCO3)` unconditionally. With
+    **HCO3 = 24, a normal value, it raises ZeroDivisionError**. The library catches that and returns
+    `{'error': 'division by zero'}`, so the plain anion gap is lost: sample case 2040 is ERR. Its required
+    `albumin` argument only feeds the corrected outputs; the runner passes 4.0.
+  - **Friedewald.** `ldl_calculated` has no TG ≥ 400 guard and no negative-value guard (2023 → −10.0).
+  - **Osmolality.** `serum_osmolarity` uses the SPEC formula plus ethanol/4.6; the runner passes ethanol = 0.
+  - **CURB-65 and HAS-BLED.** Both take only pre-thresholded booleans and simply sum them. All of their
+    thresholds are runner-derived.
+  - **Child-Pugh.** Uses the strings `absent|slight|moderate`. **Any other string silently scores 3** through
+    `.get(..., 3)`. Encephalopathy is given as a grade integer; the runner passes 0, 1 or 3.
+  - **medcalc_server.** `__main__` registers only `child_pugh_score` and `chads2_vasc_score` (the latter
+    returns a dict). None of the other v2 tools are registered by the console script.
+- **medimetry 0.4.0:**
+  - `child_pugh_score` and `chads_vasc_score` were both read; their thresholds match SPEC.
+  - The ascites enum is `NONE|SLIGHT|MODERATE` (mapped from none|mild|moderate-severe).
+  - There is no lipid, anion-gap, osmolality, CURB-65, HAS-BLED or APRI function.
+- **heval:**
+  - `abg.calculate_anion_gap` is unrounded. The runner passes `ctAlb=None` to rule out any albumin correction.
+    The default `ctAlb` equals the reference albumin, so the correction would be zero anyway.
+  - `abg.calculate_osmolarity` = 2·Na + glucose (mmol/L), with **no urea term**. That is a different formula,
+    so it is not mapped.
+
+### Not verified (v2)
+- Only these 33 smoke cases were run, and only my own one-line formulas were used to check them. No reference
+  implementation was used.
+- Boundary behaviour was exercised only where the sample cases include it: Child-Pugh at exactly 2.0, 3.0, 2.8,
+  3.5, 1.7 and 2.3; CURB-65 at BUN 19 and 19.5, RR 29 and 30, SBP 90, DBP 60 and 61, age 64 and 65; HAS-BLED at
+  ages 65 and 66.
+- I did not search for new Python packages for the v2 ids. Only the five libraries that were already mapped
+  were examined.

@@ -54,5 +54,29 @@ for na, glu in itertools.product([120, 135, 145], [100, 300, 700, 1200]):
     add("corrected_sodium_katz", na_mmol=na, glucose_mgdl=glu)
     add("corrected_sodium_hillier", na_mmol=na, glucose_mgdl=glu)
 
+
+# ---------------------------------------------------------------- v2: scores at and around every threshold
+for b, al, inr, asc, enc in itertools.product([1.9, 2.0, 2.1, 3.0, 3.1], [2.7, 2.8, 3.4, 3.5, 3.6], [1.6, 1.7, 2.3, 2.4],
+                                         ["none", "mild", "moderate-severe"], ["none", "grade1-2", "grade3-4"]):
+    add("child_pugh", bili_mgdl=b, albumin_gdl=al, inr=inr, ascites=asc, encephalopathy=enc)
+for ast, uln, plt in itertools.product([20, 40, 80, 200], [35, 40], [50, 150, 300]):
+    add("apri", ast_ul=ast, ast_uln_ul=uln, platelets_1e9l=plt)
+for tc, hdl, tg in itertools.product([150, 200, 260], [35, 55, 80], [50, 150, 300, 399, 450, 800]):
+    add("ldl_friedewald", tc_mgdl=tc, hdl_mgdl=hdl, tg_mgdl=tg)
+    add("ldl_sampson", tc_mgdl=tc, hdl_mgdl=hdl, tg_mgdl=tg)
+for na, cl, hco3 in itertools.product([125, 140, 150], [95, 105, 115], [12, 24, 32]):
+    add("anion_gap", na_mmol=na, cl_mmol=cl, hco3_mmol=hco3)
+for na, glu, bun in itertools.product([125, 140, 155], [90, 300, 900], [10, 40, 100]):
+    add("serum_osmolality", na_mmol=na, glucose_mgdl=glu, bun_mgdl=bun)
+for conf, bun, rr, sbp, dbp, age in itertools.product([False, True], [19, 19.5, 20, 25], [29, 30], [89, 90], [60, 61], [64, 65]):
+    add("curb65", confusion=conf, bun_mgdl=bun, rr=rr, sbp=sbp, dbp=dbp, age=age)
+for age, sex, chf, htn, st, vasc, dm in itertools.product([64, 65, 74, 75, 82], "MF", *[[False, True]] * 5):
+    add("cha2ds2_vasc", age=age, sex=sex, chf=chf, htn=htn, stroke_tia=st, vascular=vasc, diabetes=dm)
+for flags in itertools.product([False, True], repeat=8):
+    for age in (65, 66):
+        h, r, l, s_, b_, i_, d_, a_ = flags
+        add("has_bled", htn_uncontrolled=h, abnormal_renal=r, abnormal_liver=l, stroke=s_, bleeding=b_, labile_inr=i_,
+            age=age, drugs=d_, alcohol=a_)
+
 json.dump(cases, open(sys.argv[1] if len(sys.argv) > 1 else "cases.json", "w"), indent=0)
 print(len(cases), "cases")

@@ -1,0 +1,4 @@
+medcalc 0.4.0
+serum_anion_gap(140, 104, 24, 4.0) -> {'error': 'division by zero'} | expected anion gap 12
+serum_anion_gap(125, 95, 24, 4.0)  -> {'error': 'division by zero'} | expected anion gap 6
+anion_gap_delta_delta(140, 104, 24) -> {'anion_gap': 12, 'delta_ag': 0, 'delta_hco3': 0, 'delta_ratio': None, 'interpretation': 'HCO3 is normal (24), delta-delta ratio not applicable'} (this one handles HCO3 = 24)

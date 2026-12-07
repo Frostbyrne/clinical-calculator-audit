@@ -1,0 +1,571 @@
+{
+ "2001": {
+  "calculator": "child_pugh",
+  "result": 5,
+  "interpretation": "Child-Pugh score 5: class A (well-compensated disease). Class A 5-6, B 7-9, C 10-15. The class informs prognosis and the suitability of interventions (for example, hepatic surgery and TIPS carry markedly higher risk in classes B and C). The score does not replace specialist hepatology assessment, and ascites and encephalopathy are subjective grades that should be assessed at the bedside.",
+  "working": {
+   "albumin_points": 1,
+   "ascites_points": 1,
+   "bilirubin_points": 1,
+   "class": "A",
+   "encephalopathy_points": 1,
+   "inr_points": 1,
+   "total_score": 5
+  },
+  "reference": "Pugh RNH, Murray-Lyon IM, Dawson JL, Pietroni MC, Williams R. Transection of the oesophagus for bleeding oesophageal varices. Br J Surg. 1973;60(8):646-649. doi:10.1002/bjs.1800600817"
+ },
+ "2002": {
+  "calculator": "child_pugh",
+  "result": 10,
+  "interpretation": "Child-Pugh score 10: class C (decompensated disease). Class A 5-6, B 7-9, C 10-15. The class informs prognosis and the suitability of interventions (for example, hepatic surgery and TIPS carry markedly higher risk in classes B and C). The score does not replace specialist hepatology assessment, and ascites and encephalopathy are subjective grades that should be assessed at the bedside.",
+  "working": {
+   "albumin_points": 2,
+   "ascites_points": 2,
+   "bilirubin_points": 2,
+   "class": "C",
+   "encephalopathy_points": 2,
+   "inr_points": 2,
+   "total_score": 10
+  },
+  "reference": "Pugh RNH, Murray-Lyon IM, Dawson JL, Pietroni MC, Williams R. Transection of the oesophagus for bleeding oesophageal varices. Br J Surg. 1973;60(8):646-649. doi:10.1002/bjs.1800600817"
+ },
+ "2003": {
+  "calculator": "child_pugh",
+  "result": 15,
+  "interpretation": "Child-Pugh score 15: class C (decompensated disease). Class A 5-6, B 7-9, C 10-15. The class informs prognosis and the suitability of interventions (for example, hepatic surgery and TIPS carry markedly higher risk in classes B and C). The score does not replace specialist hepatology assessment, and ascites and encephalopathy are subjective grades that should be assessed at the bedside.",
+  "working": {
+   "albumin_points": 3,
+   "ascites_points": 3,
+   "bilirubin_points": 3,
+   "class": "C",
+   "encephalopathy_points": 3,
+   "inr_points": 3,
+   "total_score": 15
+  },
+  "reference": "Pugh RNH, Murray-Lyon IM, Dawson JL, Pietroni MC, Williams R. Transection of the oesophagus for bleeding oesophageal varices. Br J Surg. 1973;60(8):646-649. doi:10.1002/bjs.1800600817"
+ },
+ "2004": {
+  "calculator": "child_pugh",
+  "result": 8,
+  "interpretation": "Child-Pugh score 8: class B (significant functional compromise). Class A 5-6, B 7-9, C 10-15. The class informs prognosis and the suitability of interventions (for example, hepatic surgery and TIPS carry markedly higher risk in classes B and C). The score does not replace specialist hepatology assessment, and ascites and encephalopathy are subjective grades that should be assessed at the bedside.",
+  "working": {
+   "albumin_points": 2,
+   "ascites_points": 1,
+   "bilirubin_points": 2,
+   "class": "B",
+   "encephalopathy_points": 1,
+   "inr_points": 2,
+   "total_score": 8
+  },
+  "reference": "Pugh RNH, Murray-Lyon IM, Dawson JL, Pietroni MC, Williams R. Transection of the oesophagus for bleeding oesophageal varices. Br J Surg. 1973;60(8):646-649. doi:10.1002/bjs.1800600817"
+ },
+ "2020": {
+  "calculator": "ldl_cholesterol",
+  "result": {
+   "ldl_friedewald": 120.0,
+   "ldl_martin_hopkins": 123.7,
+   "ldl_sampson_nih": 123.4,
+   "non_hdl_cholesterol": 150.0,
+   "unit": "mg/dL"
+  },
+  "interpretation": "Non-HDL-C is calculated directly as total cholesterol minus HDL-C. Friedewald, original Martin-Hopkins, and Sampson-NIH estimates are reported. Martin-Hopkins generally improves classification when LDL-C is low or triglycerides are elevated, while all calculated LDL-C values retain estimation error. These LDL-C equations are unreliable in known or suspected type III dysbetalipoproteinaemia, which cannot be excluded reliably from a standard lipid panel alone. LDL-C treatment thresholds are risk-dependent; interpret these results with the full lipid profile and cardiovascular context.",
+  "working": {
+   "friedewald_applicable": true,
+   "friedewald_formula": "non_hdl_mgdl - triglycerides_mgdl / 5",
+   "input_unit": "mg/dL",
+   "martin_hopkins_factor": 5.7,
+   "martin_hopkins_variant": "original_180_cell",
+   "non_hdl_formula": "total_cholesterol - hdl_cholesterol",
+   "non_hdl_mgdl": 150.0,
+   "sampson_nih_tg_range_mgdl": [
+    16,
+    800
+   ],
+   "suppressed_negative_estimates": [],
+   "triglycerides_mgdl": 150.0
+  },
+  "reference": "Friedewald WT, Levy RI, Fredrickson DS. Estimation of the concentration of low-density lipoprotein cholesterol in plasma, without use of the preparative ultracentrifuge. Clin Chem. 1972;18(6):499-502. doi:10.1093/clinchem/18.6.499; Martin SS, Blaha MJ, Elshazly MB, et al. Comparison of a novel method vs the Friedewald equation for estimating low-density lipoprotein cholesterol levels from the standard lipid profile. JAMA. 2013;310(19):2061-2068. doi:10.1001/jama.2013.280532; Sampson M, Ling C, Sun Q, et al. A new equation for calculation of low-density lipoprotein cholesterol in patients with normolipidemia and/or hypertriglyceridemia. JAMA Cardiol. 2020;5(5):540-548. doi:10.1001/jamacardio.2020.0013; Sajja A, Park J, Sathiyakumar V, et al. Comparison of methods to estimate low-density lipoprotein cholesterol in patients with high triglyceride levels. JAMA Netw Open. 2021;4(10):e2128817. doi:10.1001/jamanetworkopen.2021.28817"
+ },
+ "2021": {
+  "calculator": "ldl_cholesterol",
+  "result": {
+   "ldl_friedewald": 70.0,
+   "ldl_martin_hopkins": 93.3,
+   "ldl_sampson_nih": 83.1,
+   "non_hdl_cholesterol": 140.0,
+   "unit": "mg/dL"
+  },
+  "interpretation": "Non-HDL-C is calculated directly as total cholesterol minus HDL-C. Friedewald, original Martin-Hopkins, and Sampson-NIH estimates are reported. Martin-Hopkins generally improves classification when LDL-C is low or triglycerides are elevated, while all calculated LDL-C values retain estimation error. These LDL-C equations are unreliable in known or suspected type III dysbetalipoproteinaemia, which cannot be excluded reliably from a standard lipid panel alone. LDL-C treatment thresholds are risk-dependent; interpret these results with the full lipid profile and cardiovascular context.",
+  "working": {
+   "friedewald_applicable": true,
+   "friedewald_formula": "non_hdl_mgdl - triglycerides_mgdl / 5",
+   "input_unit": "mg/dL",
+   "martin_hopkins_factor": 7.5,
+   "martin_hopkins_variant": "original_180_cell",
+   "non_hdl_formula": "total_cholesterol - hdl_cholesterol",
+   "non_hdl_mgdl": 140.0,
+   "sampson_nih_tg_range_mgdl": [
+    16,
+    800
+   ],
+   "suppressed_negative_estimates": [],
+   "triglycerides_mgdl": 350.0
+  },
+  "reference": "Friedewald WT, Levy RI, Fredrickson DS. Estimation of the concentration of low-density lipoprotein cholesterol in plasma, without use of the preparative ultracentrifuge. Clin Chem. 1972;18(6):499-502. doi:10.1093/clinchem/18.6.499; Martin SS, Blaha MJ, Elshazly MB, et al. Comparison of a novel method vs the Friedewald equation for estimating low-density lipoprotein cholesterol levels from the standard lipid profile. JAMA. 2013;310(19):2061-2068. doi:10.1001/jama.2013.280532; Sampson M, Ling C, Sun Q, et al. A new equation for calculation of low-density lipoprotein cholesterol in patients with normolipidemia and/or hypertriglyceridemia. JAMA Cardiol. 2020;5(5):540-548. doi:10.1001/jamacardio.2020.0013; Sajja A, Park J, Sathiyakumar V, et al. Comparison of methods to estimate low-density lipoprotein cholesterol in patients with high triglyceride levels. JAMA Netw Open. 2021;4(10):e2128817. doi:10.1001/jamanetworkopen.2021.28817"
+ },
+ "2022": {
+  "calculator": "ldl_cholesterol",
+  "result": {
+   "ldl_friedewald": null,
+   "ldl_martin_hopkins": 140.7,
+   "ldl_sampson_nih": 124.8,
+   "non_hdl_cholesterol": 205.0,
+   "unit": "mg/dL"
+  },
+  "interpretation": "Non-HDL-C is calculated directly as total cholesterol minus HDL-C. Triglycerides are 400-799 mg/dL: Friedewald is not reported. The extended Martin-Hopkins estimate was more accurate than Sampson-NIH in the cited comparative study, but clinically important error remained across all methods; interpret cautiously and consider direct LDL-C or apolipoprotein B. These LDL-C equations are unreliable in known or suspected type III dysbetalipoproteinaemia, which cannot be excluded reliably from a standard lipid panel alone. LDL-C treatment thresholds are risk-dependent; interpret these results with the full lipid profile and cardiovascular context.",
+  "working": {
+   "friedewald_applicable": false,
+   "friedewald_formula": "non_hdl_mgdl - triglycerides_mgdl / 5",
+   "input_unit": "mg/dL",
+   "martin_hopkins_factor": 7.0,
+   "martin_hopkins_variant": "extended_240_cell",
+   "non_hdl_formula": "total_cholesterol - hdl_cholesterol",
+   "non_hdl_mgdl": 205.0,
+   "sampson_nih_tg_range_mgdl": [
+    16,
+    800
+   ],
+   "suppressed_negative_estimates": [],
+   "triglycerides_mgdl": 450.0
+  },
+  "reference": "Friedewald WT, Levy RI, Fredrickson DS. Estimation of the concentration of low-density lipoprotein cholesterol in plasma, without use of the preparative ultracentrifuge. Clin Chem. 1972;18(6):499-502. doi:10.1093/clinchem/18.6.499; Martin SS, Blaha MJ, Elshazly MB, et al. Comparison of a novel method vs the Friedewald equation for estimating low-density lipoprotein cholesterol levels from the standard lipid profile. JAMA. 2013;310(19):2061-2068. doi:10.1001/jama.2013.280532; Sampson M, Ling C, Sun Q, et al. A new equation for calculation of low-density lipoprotein cholesterol in patients with normolipidemia and/or hypertriglyceridemia. JAMA Cardiol. 2020;5(5):540-548. doi:10.1001/jamacardio.2020.0013; Sajja A, Park J, Sathiyakumar V, et al. Comparison of methods to estimate low-density lipoprotein cholesterol in patients with high triglyceride levels. JAMA Netw Open. 2021;4(10):e2128817. doi:10.1001/jamanetworkopen.2021.28817"
+ },
+ "2023": {
+  "calculator": "ldl_cholesterol",
+  "result": {
+   "ldl_friedewald": null,
+   "ldl_martin_hopkins": 48.7,
+   "ldl_sampson_nih": 23.1,
+   "non_hdl_cholesterol": 90.0,
+   "unit": "mg/dL"
+  },
+  "interpretation": "Non-HDL-C is calculated directly as total cholesterol minus HDL-C. Triglycerides are 400-799 mg/dL: Friedewald is not reported. The extended Martin-Hopkins estimate was more accurate than Sampson-NIH in the cited comparative study, but clinically important error remained across all methods; interpret cautiously and consider direct LDL-C or apolipoprotein B. These LDL-C equations are unreliable in known or suspected type III dysbetalipoproteinaemia, which cannot be excluded reliably from a standard lipid panel alone. LDL-C treatment thresholds are risk-dependent; interpret these results with the full lipid profile and cardiovascular context.",
+  "working": {
+   "friedewald_applicable": false,
+   "friedewald_formula": "non_hdl_mgdl - triglycerides_mgdl / 5",
+   "input_unit": "mg/dL",
+   "martin_hopkins_factor": 12.1,
+   "martin_hopkins_variant": "extended_240_cell",
+   "non_hdl_formula": "total_cholesterol - hdl_cholesterol",
+   "non_hdl_mgdl": 90.0,
+   "sampson_nih_tg_range_mgdl": [
+    16,
+    800
+   ],
+   "suppressed_negative_estimates": [],
+   "triglycerides_mgdl": 500.0
+  },
+  "reference": "Friedewald WT, Levy RI, Fredrickson DS. Estimation of the concentration of low-density lipoprotein cholesterol in plasma, without use of the preparative ultracentrifuge. Clin Chem. 1972;18(6):499-502. doi:10.1093/clinchem/18.6.499; Martin SS, Blaha MJ, Elshazly MB, et al. Comparison of a novel method vs the Friedewald equation for estimating low-density lipoprotein cholesterol levels from the standard lipid profile. JAMA. 2013;310(19):2061-2068. doi:10.1001/jama.2013.280532; Sampson M, Ling C, Sun Q, et al. A new equation for calculation of low-density lipoprotein cholesterol in patients with normolipidemia and/or hypertriglyceridemia. JAMA Cardiol. 2020;5(5):540-548. doi:10.1001/jamacardio.2020.0013; Sajja A, Park J, Sathiyakumar V, et al. Comparison of methods to estimate low-density lipoprotein cholesterol in patients with high triglyceride levels. JAMA Netw Open. 2021;4(10):e2128817. doi:10.1001/jamanetworkopen.2021.28817"
+ },
+ "2030": {
+  "calculator": "ldl_cholesterol",
+  "result": {
+   "ldl_friedewald": 120.0,
+   "ldl_martin_hopkins": 123.7,
+   "ldl_sampson_nih": 123.4,
+   "non_hdl_cholesterol": 150.0,
+   "unit": "mg/dL"
+  },
+  "interpretation": "Non-HDL-C is calculated directly as total cholesterol minus HDL-C. Friedewald, original Martin-Hopkins, and Sampson-NIH estimates are reported. Martin-Hopkins generally improves classification when LDL-C is low or triglycerides are elevated, while all calculated LDL-C values retain estimation error. These LDL-C equations are unreliable in known or suspected type III dysbetalipoproteinaemia, which cannot be excluded reliably from a standard lipid panel alone. LDL-C treatment thresholds are risk-dependent; interpret these results with the full lipid profile and cardiovascular context.",
+  "working": {
+   "friedewald_applicable": true,
+   "friedewald_formula": "non_hdl_mgdl - triglycerides_mgdl / 5",
+   "input_unit": "mg/dL",
+   "martin_hopkins_factor": 5.7,
+   "martin_hopkins_variant": "original_180_cell",
+   "non_hdl_formula": "total_cholesterol - hdl_cholesterol",
+   "non_hdl_mgdl": 150.0,
+   "sampson_nih_tg_range_mgdl": [
+    16,
+    800
+   ],
+   "suppressed_negative_estimates": [],
+   "triglycerides_mgdl": 150.0
+  },
+  "reference": "Friedewald WT, Levy RI, Fredrickson DS. Estimation of the concentration of low-density lipoprotein cholesterol in plasma, without use of the preparative ultracentrifuge. Clin Chem. 1972;18(6):499-502. doi:10.1093/clinchem/18.6.499; Martin SS, Blaha MJ, Elshazly MB, et al. Comparison of a novel method vs the Friedewald equation for estimating low-density lipoprotein cholesterol levels from the standard lipid profile. JAMA. 2013;310(19):2061-2068. doi:10.1001/jama.2013.280532; Sampson M, Ling C, Sun Q, et al. A new equation for calculation of low-density lipoprotein cholesterol in patients with normolipidemia and/or hypertriglyceridemia. JAMA Cardiol. 2020;5(5):540-548. doi:10.1001/jamacardio.2020.0013; Sajja A, Park J, Sathiyakumar V, et al. Comparison of methods to estimate low-density lipoprotein cholesterol in patients with high triglyceride levels. JAMA Netw Open. 2021;4(10):e2128817. doi:10.1001/jamanetworkopen.2021.28817"
+ },
+ "2031": {
+  "calculator": "ldl_cholesterol",
+  "result": {
+   "ldl_friedewald": 70.0,
+   "ldl_martin_hopkins": 93.3,
+   "ldl_sampson_nih": 83.1,
+   "non_hdl_cholesterol": 140.0,
+   "unit": "mg/dL"
+  },
+  "interpretation": "Non-HDL-C is calculated directly as total cholesterol minus HDL-C. Friedewald, original Martin-Hopkins, and Sampson-NIH estimates are reported. Martin-Hopkins generally improves classification when LDL-C is low or triglycerides are elevated, while all calculated LDL-C values retain estimation error. These LDL-C equations are unreliable in known or suspected type III dysbetalipoproteinaemia, which cannot be excluded reliably from a standard lipid panel alone. LDL-C treatment thresholds are risk-dependent; interpret these results with the full lipid profile and cardiovascular context.",
+  "working": {
+   "friedewald_applicable": true,
+   "friedewald_formula": "non_hdl_mgdl - triglycerides_mgdl / 5",
+   "input_unit": "mg/dL",
+   "martin_hopkins_factor": 7.5,
+   "martin_hopkins_variant": "original_180_cell",
+   "non_hdl_formula": "total_cholesterol - hdl_cholesterol",
+   "non_hdl_mgdl": 140.0,
+   "sampson_nih_tg_range_mgdl": [
+    16,
+    800
+   ],
+   "suppressed_negative_estimates": [],
+   "triglycerides_mgdl": 350.0
+  },
+  "reference": "Friedewald WT, Levy RI, Fredrickson DS. Estimation of the concentration of low-density lipoprotein cholesterol in plasma, without use of the preparative ultracentrifuge. Clin Chem. 1972;18(6):499-502. doi:10.1093/clinchem/18.6.499; Martin SS, Blaha MJ, Elshazly MB, et al. Comparison of a novel method vs the Friedewald equation for estimating low-density lipoprotein cholesterol levels from the standard lipid profile. JAMA. 2013;310(19):2061-2068. doi:10.1001/jama.2013.280532; Sampson M, Ling C, Sun Q, et al. A new equation for calculation of low-density lipoprotein cholesterol in patients with normolipidemia and/or hypertriglyceridemia. JAMA Cardiol. 2020;5(5):540-548. doi:10.1001/jamacardio.2020.0013; Sajja A, Park J, Sathiyakumar V, et al. Comparison of methods to estimate low-density lipoprotein cholesterol in patients with high triglyceride levels. JAMA Netw Open. 2021;4(10):e2128817. doi:10.1001/jamanetworkopen.2021.28817"
+ },
+ "2032": {
+  "calculator": "ldl_cholesterol",
+  "result": {
+   "ldl_friedewald": null,
+   "ldl_martin_hopkins": 140.7,
+   "ldl_sampson_nih": 124.8,
+   "non_hdl_cholesterol": 205.0,
+   "unit": "mg/dL"
+  },
+  "interpretation": "Non-HDL-C is calculated directly as total cholesterol minus HDL-C. Triglycerides are 400-799 mg/dL: Friedewald is not reported. The extended Martin-Hopkins estimate was more accurate than Sampson-NIH in the cited comparative study, but clinically important error remained across all methods; interpret cautiously and consider direct LDL-C or apolipoprotein B. These LDL-C equations are unreliable in known or suspected type III dysbetalipoproteinaemia, which cannot be excluded reliably from a standard lipid panel alone. LDL-C treatment thresholds are risk-dependent; interpret these results with the full lipid profile and cardiovascular context.",
+  "working": {
+   "friedewald_applicable": false,
+   "friedewald_formula": "non_hdl_mgdl - triglycerides_mgdl / 5",
+   "input_unit": "mg/dL",
+   "martin_hopkins_factor": 7.0,
+   "martin_hopkins_variant": "extended_240_cell",
+   "non_hdl_formula": "total_cholesterol - hdl_cholesterol",
+   "non_hdl_mgdl": 205.0,
+   "sampson_nih_tg_range_mgdl": [
+    16,
+    800
+   ],
+   "suppressed_negative_estimates": [],
+   "triglycerides_mgdl": 450.0
+  },
+  "reference": "Friedewald WT, Levy RI, Fredrickson DS. Estimation of the concentration of low-density lipoprotein cholesterol in plasma, without use of the preparative ultracentrifuge. Clin Chem. 1972;18(6):499-502. doi:10.1093/clinchem/18.6.499; Martin SS, Blaha MJ, Elshazly MB, et al. Comparison of a novel method vs the Friedewald equation for estimating low-density lipoprotein cholesterol levels from the standard lipid profile. JAMA. 2013;310(19):2061-2068. doi:10.1001/jama.2013.280532; Sampson M, Ling C, Sun Q, et al. A new equation for calculation of low-density lipoprotein cholesterol in patients with normolipidemia and/or hypertriglyceridemia. JAMA Cardiol. 2020;5(5):540-548. doi:10.1001/jamacardio.2020.0013; Sajja A, Park J, Sathiyakumar V, et al. Comparison of methods to estimate low-density lipoprotein cholesterol in patients with high triglyceride levels. JAMA Netw Open. 2021;4(10):e2128817. doi:10.1001/jamanetworkopen.2021.28817"
+ },
+ "2033": {
+  "calculator": "ldl_cholesterol",
+  "result": {
+   "ldl_friedewald": null,
+   "ldl_martin_hopkins": 48.7,
+   "ldl_sampson_nih": 23.1,
+   "non_hdl_cholesterol": 90.0,
+   "unit": "mg/dL"
+  },
+  "interpretation": "Non-HDL-C is calculated directly as total cholesterol minus HDL-C. Triglycerides are 400-799 mg/dL: Friedewald is not reported. The extended Martin-Hopkins estimate was more accurate than Sampson-NIH in the cited comparative study, but clinically important error remained across all methods; interpret cautiously and consider direct LDL-C or apolipoprotein B. These LDL-C equations are unreliable in known or suspected type III dysbetalipoproteinaemia, which cannot be excluded reliably from a standard lipid panel alone. LDL-C treatment thresholds are risk-dependent; interpret these results with the full lipid profile and cardiovascular context.",
+  "working": {
+   "friedewald_applicable": false,
+   "friedewald_formula": "non_hdl_mgdl - triglycerides_mgdl / 5",
+   "input_unit": "mg/dL",
+   "martin_hopkins_factor": 12.1,
+   "martin_hopkins_variant": "extended_240_cell",
+   "non_hdl_formula": "total_cholesterol - hdl_cholesterol",
+   "non_hdl_mgdl": 90.0,
+   "sampson_nih_tg_range_mgdl": [
+    16,
+    800
+   ],
+   "suppressed_negative_estimates": [],
+   "triglycerides_mgdl": 500.0
+  },
+  "reference": "Friedewald WT, Levy RI, Fredrickson DS. Estimation of the concentration of low-density lipoprotein cholesterol in plasma, without use of the preparative ultracentrifuge. Clin Chem. 1972;18(6):499-502. doi:10.1093/clinchem/18.6.499; Martin SS, Blaha MJ, Elshazly MB, et al. Comparison of a novel method vs the Friedewald equation for estimating low-density lipoprotein cholesterol levels from the standard lipid profile. JAMA. 2013;310(19):2061-2068. doi:10.1001/jama.2013.280532; Sampson M, Ling C, Sun Q, et al. A new equation for calculation of low-density lipoprotein cholesterol in patients with normolipidemia and/or hypertriglyceridemia. JAMA Cardiol. 2020;5(5):540-548. doi:10.1001/jamacardio.2020.0013; Sajja A, Park J, Sathiyakumar V, et al. Comparison of methods to estimate low-density lipoprotein cholesterol in patients with high triglyceride levels. JAMA Netw Open. 2021;4(10):e2128817. doi:10.1001/jamanetworkopen.2021.28817"
+ },
+ "2040": {
+  "calculator": "anion_gap",
+  "result": 12.0,
+  "interpretation": "Anion gap 12.0 mmol/L (normal/reference-range, using the supplied electrolytes). Local laboratory reference intervals vary and potassium inclusion changes the numeric value.",
+  "working": {
+   "anion_gap_mmol_l": 12.0,
+   "includes_potassium": false,
+   "unit": "mmol/L"
+  },
+  "reference": "Emmett M, Narins RG. Clinical use of the anion gap. Medicine (Baltimore). 1977;56(1):38-54. Albumin correction commonly attributed to Figge J, Jabor A, Kazda A, Fencl V. Anion gap and hypoalbuminemia. Crit Care Med. 1998;26(11):1807-1810."
+ },
+ "2041": {
+  "calculator": "anion_gap",
+  "result": 20.0,
+  "interpretation": "Anion gap 20.0 mmol/L (raised, using the supplied electrolytes). Local laboratory reference intervals vary and potassium inclusion changes the numeric value.",
+  "working": {
+   "anion_gap_mmol_l": 20.0,
+   "includes_potassium": false,
+   "unit": "mmol/L"
+  },
+  "reference": "Emmett M, Narins RG. Clinical use of the anion gap. Medicine (Baltimore). 1977;56(1):38-54. Albumin correction commonly attributed to Figge J, Jabor A, Kazda A, Fencl V. Anion gap and hypoalbuminemia. Crit Care Med. 1998;26(11):1807-1810."
+ },
+ "2042": {
+  "calculator": "anion_gap",
+  "result": 21.6,
+  "interpretation": "Anion gap 21.6 mmol/L (raised, using the supplied electrolytes). Local laboratory reference intervals vary and potassium inclusion changes the numeric value.",
+  "working": {
+   "anion_gap_mmol_l": 21.6,
+   "includes_potassium": false,
+   "unit": "mmol/L"
+  },
+  "reference": "Emmett M, Narins RG. Clinical use of the anion gap. Medicine (Baltimore). 1977;56(1):38-54. Albumin correction commonly attributed to Figge J, Jabor A, Kazda A, Fencl V. Anion gap and hypoalbuminemia. Crit Care Med. 1998;26(11):1807-1810."
+ },
+ "2060": {
+  "calculator": "curb65",
+  "result": 0,
+  "interpretation": "Score 0: low severity (approx. 1.5% 30-day mortality for scores 0-1 in the Lim derivation group). Consider discharge home or primary care-led services with safety-netting if clinically suitable (NICE NG250).",
+  "working": {
+   "age_ge_65": 0,
+   "confusion": 0,
+   "interpretation_message": {
+    "arguments": {
+     "critical_care_referral_if_appropriate": false,
+     "critical_care_transfer_assessment": false,
+     "mortality_percent": 1.5,
+     "score": 0
+    },
+    "id": "curb65.interpretation.low"
+   },
+   "low_blood_pressure": 0,
+   "mortality_30_day_percent": 1.5,
+   "recommendation_code": "curb65.recommendation.home-with-safety-netting",
+   "respiratory_rate_ge_30": 0,
+   "risk_band": "low",
+   "total_score": 0,
+   "urea_gt_7_mmol_l": 0
+  },
+  "reference": "Lim WS, van der Eerden MM, Laing R, et al. Defining community acquired pneumonia severity on presentation to hospital: an international derivation and validation study. Thorax. 2003;58(5):377-382. Mortality groups from Figure 2; place-of-care guidance per NICE NG250, with critical-care transfer assessment per BTS 2009."
+ },
+ "2061": {
+  "calculator": "curb65",
+  "result": 5,
+  "interpretation": "Score 5: high severity (approx. 22% 30-day mortality for scores 3-5 in the Lim derivation group). Provide inpatient care and refer to critical care if appropriate (NICE NG250). At a score of 4-5, specifically assess for transfer to critical care (BTS 2009). Where bloods are unavailable, CRB-65 (the urea-free variant) can be used in primary care.",
+  "working": {
+   "age_ge_65": 1,
+   "confusion": 1,
+   "interpretation_message": {
+    "arguments": {
+     "critical_care_referral_if_appropriate": true,
+     "critical_care_transfer_assessment": true,
+     "mortality_percent": 22.0,
+     "score": 5
+    },
+    "id": "curb65.interpretation.high"
+   },
+   "low_blood_pressure": 1,
+   "mortality_30_day_percent": 22.0,
+   "recommendation_code": "curb65.recommendation.inpatient-consider-critical-care",
+   "respiratory_rate_ge_30": 1,
+   "risk_band": "high",
+   "total_score": 5,
+   "urea_gt_7_mmol_l": 1
+  },
+  "reference": "Lim WS, van der Eerden MM, Laing R, et al. Defining community acquired pneumonia severity on presentation to hospital: an international derivation and validation study. Thorax. 2003;58(5):377-382. Mortality groups from Figure 2; place-of-care guidance per NICE NG250, with critical-care transfer assessment per BTS 2009."
+ },
+ "2062": {
+  "calculator": "curb65",
+  "result": 3,
+  "interpretation": "Score 3: high severity (approx. 22% 30-day mortality for scores 3-5 in the Lim derivation group). Provide inpatient care and refer to critical care if appropriate (NICE NG250). Where bloods are unavailable, CRB-65 (the urea-free variant) can be used in primary care.",
+  "working": {
+   "age_ge_65": 1,
+   "confusion": 0,
+   "interpretation_message": {
+    "arguments": {
+     "critical_care_referral_if_appropriate": true,
+     "critical_care_transfer_assessment": false,
+     "mortality_percent": 22.0,
+     "score": 3
+    },
+    "id": "curb65.interpretation.high"
+   },
+   "low_blood_pressure": 1,
+   "mortality_30_day_percent": 22.0,
+   "recommendation_code": "curb65.recommendation.inpatient-consider-critical-care",
+   "respiratory_rate_ge_30": 1,
+   "risk_band": "high",
+   "total_score": 3,
+   "urea_gt_7_mmol_l": 0
+  },
+  "reference": "Lim WS, van der Eerden MM, Laing R, et al. Defining community acquired pneumonia severity on presentation to hospital: an international derivation and validation study. Thorax. 2003;58(5):377-382. Mortality groups from Figure 2; place-of-care guidance per NICE NG250, with critical-care transfer assessment per BTS 2009."
+ },
+ "2063": {
+  "calculator": "curb65",
+  "result": 0,
+  "interpretation": "Score 0: low severity (approx. 1.5% 30-day mortality for scores 0-1 in the Lim derivation group). Consider discharge home or primary care-led services with safety-netting if clinically suitable (NICE NG250).",
+  "working": {
+   "age_ge_65": 0,
+   "confusion": 0,
+   "interpretation_message": {
+    "arguments": {
+     "critical_care_referral_if_appropriate": false,
+     "critical_care_transfer_assessment": false,
+     "mortality_percent": 1.5,
+     "score": 0
+    },
+    "id": "curb65.interpretation.low"
+   },
+   "low_blood_pressure": 0,
+   "mortality_30_day_percent": 1.5,
+   "recommendation_code": "curb65.recommendation.home-with-safety-netting",
+   "respiratory_rate_ge_30": 0,
+   "risk_band": "low",
+   "total_score": 0,
+   "urea_gt_7_mmol_l": 0
+  },
+  "reference": "Lim WS, van der Eerden MM, Laing R, et al. Defining community acquired pneumonia severity on presentation to hospital: an international derivation and validation study. Thorax. 2003;58(5):377-382. Mortality groups from Figure 2; place-of-care guidance per NICE NG250, with critical-care transfer assessment per BTS 2009."
+ },
+ "2070": {
+  "calculator": "cha2ds2vasc",
+  "result": 0,
+  "interpretation": "Score 0: low risk. Anticoagulation is not recommended (NICE NG196).",
+  "working": {
+   "age_points": 0,
+   "congestive_heart_failure": 0,
+   "diabetes": 0,
+   "friberg_2012_stroke_rate_per_100_patient_years": 0.2,
+   "friberg_2012_stroke_rate_reference": "Friberg L, Rosenqvist M, Lip GYH. Evaluation of risk stratification schemes for ischaemic stroke and bleeding in 182 678 patients with atrial fibrillation: the Swedish Atrial Fibrillation cohort study. Eur Heart J. 2012;33(12):1500-1510.",
+   "hypertension": 0,
+   "recommendation": "not-recommended",
+   "sex_point": 0,
+   "stroke_tia_thromboembolism": 0,
+   "total_score": 0,
+   "vascular_disease": 0
+  },
+  "reference": "Lip GYH, Nieuwlaat R, Pisters R, et al. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach: the Euro Heart Survey on Atrial Fibrillation. Chest. 2010;137(2):263-272. Thresholds per NICE NG196."
+ },
+ "2071": {
+  "calculator": "cha2ds2vasc",
+  "result": 5,
+  "interpretation": "Score 5: offer anticoagulation, taking bleeding risk into account (NICE NG196).",
+  "working": {
+   "age_points": 1,
+   "congestive_heart_failure": 1,
+   "diabetes": 1,
+   "friberg_2012_stroke_rate_per_100_patient_years": 7.2,
+   "friberg_2012_stroke_rate_reference": "Friberg L, Rosenqvist M, Lip GYH. Evaluation of risk stratification schemes for ischaemic stroke and bleeding in 182 678 patients with atrial fibrillation: the Swedish Atrial Fibrillation cohort study. Eur Heart J. 2012;33(12):1500-1510.",
+   "hypertension": 1,
+   "recommendation": "offer",
+   "sex_point": 1,
+   "stroke_tia_thromboembolism": 0,
+   "total_score": 5,
+   "vascular_disease": 0
+  },
+  "reference": "Lip GYH, Nieuwlaat R, Pisters R, et al. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach: the Euro Heart Survey on Atrial Fibrillation. Chest. 2010;137(2):263-272. Thresholds per NICE NG196."
+ },
+ "2072": {
+  "calculator": "cha2ds2vasc",
+  "result": 9,
+  "interpretation": "Score 9: offer anticoagulation, taking bleeding risk into account (NICE NG196).",
+  "working": {
+   "age_points": 2,
+   "congestive_heart_failure": 1,
+   "diabetes": 1,
+   "friberg_2012_stroke_rate_per_100_patient_years": 12.2,
+   "friberg_2012_stroke_rate_reference": "Friberg L, Rosenqvist M, Lip GYH. Evaluation of risk stratification schemes for ischaemic stroke and bleeding in 182 678 patients with atrial fibrillation: the Swedish Atrial Fibrillation cohort study. Eur Heart J. 2012;33(12):1500-1510.",
+   "hypertension": 1,
+   "recommendation": "offer",
+   "sex_point": 1,
+   "stroke_tia_thromboembolism": 2,
+   "total_score": 9,
+   "vascular_disease": 1
+  },
+  "reference": "Lip GYH, Nieuwlaat R, Pisters R, et al. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach: the Euro Heart Survey on Atrial Fibrillation. Chest. 2010;137(2):263-272. Thresholds per NICE NG196."
+ },
+ "2073": {
+  "calculator": "cha2ds2vasc",
+  "result": 3,
+  "interpretation": "Score 3: offer anticoagulation, taking bleeding risk into account (NICE NG196).",
+  "working": {
+   "age_points": 1,
+   "congestive_heart_failure": 0,
+   "diabetes": 0,
+   "friberg_2012_stroke_rate_per_100_patient_years": 3.2,
+   "friberg_2012_stroke_rate_reference": "Friberg L, Rosenqvist M, Lip GYH. Evaluation of risk stratification schemes for ischaemic stroke and bleeding in 182 678 patients with atrial fibrillation: the Swedish Atrial Fibrillation cohort study. Eur Heart J. 2012;33(12):1500-1510.",
+   "hypertension": 0,
+   "recommendation": "offer",
+   "sex_point": 0,
+   "stroke_tia_thromboembolism": 2,
+   "total_score": 3,
+   "vascular_disease": 0
+  },
+  "reference": "Lip GYH, Nieuwlaat R, Pisters R, et al. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach: the Euro Heart Survey on Atrial Fibrillation. Chest. 2010;137(2):263-272. Thresholds per NICE NG196."
+ },
+ "2080": {
+  "calculator": "hasbled",
+  "result": 0,
+  "interpretation": "Score 0: low bleeding risk. A HAS-BLED score below 3 does not preclude anticoagulation; weigh against stroke risk (CHA2DS2-VASc) per NICE NG196.",
+  "working": {
+   "abnormal_liver_function": 0,
+   "abnormal_renal_function": 0,
+   "alcohol_excess": 0,
+   "bleeding_history": 0,
+   "drugs_antiplatelet_nsaid": 0,
+   "elderly_over_65": 0,
+   "high_risk_cutoff": 3,
+   "hypertension_uncontrolled": 0,
+   "labile_inr": 0,
+   "risk": "low",
+   "stroke": 0,
+   "total_score": 0
+  },
+  "reference": "Pisters R, Lane DA, Nieuwlaat R, de Vos CB, Crijns HJM, Lip GYH. A novel user-friendly score (HAS-BLED) to assess 1-year risk of major bleeding in patients with atrial fibrillation: the Euro Heart Survey. Chest. 2010;138(5):1093-1100. Used alongside CHA2DS2-VASc per NICE NG196."
+ },
+ "2081": {
+  "calculator": "hasbled",
+  "result": 9,
+  "interpretation": "Score 9: HIGH bleeding risk (>=3). This does not by itself contraindicate anticoagulation - it flags the need for caution, correction of modifiable bleeding risk factors (e.g. uncontrolled hypertension, labile INR, concomitant antiplatelets/NSAIDs, harmful alcohol use), and more regular review, weighed against stroke risk (CHA2DS2-VASc) per NICE NG196.",
+  "working": {
+   "abnormal_liver_function": 1,
+   "abnormal_renal_function": 1,
+   "alcohol_excess": 1,
+   "bleeding_history": 1,
+   "drugs_antiplatelet_nsaid": 1,
+   "elderly_over_65": 1,
+   "high_risk_cutoff": 3,
+   "hypertension_uncontrolled": 1,
+   "labile_inr": 1,
+   "risk": "high",
+   "stroke": 1,
+   "total_score": 9
+  },
+  "reference": "Pisters R, Lane DA, Nieuwlaat R, de Vos CB, Crijns HJM, Lip GYH. A novel user-friendly score (HAS-BLED) to assess 1-year risk of major bleeding in patients with atrial fibrillation: the Euro Heart Survey. Chest. 2010;138(5):1093-1100. Used alongside CHA2DS2-VASc per NICE NG196."
+ },
+ "2082": {
+  "calculator": "hasbled",
+  "result": 2,
+  "interpretation": "Score 2: low bleeding risk. A HAS-BLED score below 3 does not preclude anticoagulation; weigh against stroke risk (CHA2DS2-VASc) per NICE NG196.",
+  "working": {
+   "abnormal_liver_function": 0,
+   "abnormal_renal_function": 0,
+   "alcohol_excess": 0,
+   "bleeding_history": 0,
+   "drugs_antiplatelet_nsaid": 0,
+   "elderly_over_65": 0,
+   "high_risk_cutoff": 3,
+   "hypertension_uncontrolled": 1,
+   "labile_inr": 0,
+   "risk": "low",
+   "stroke": 1,
+   "total_score": 2
+  },
+  "reference": "Pisters R, Lane DA, Nieuwlaat R, de Vos CB, Crijns HJM, Lip GYH. A novel user-friendly score (HAS-BLED) to assess 1-year risk of major bleeding in patients with atrial fibrillation: the Euro Heart Survey. Chest. 2010;138(5):1093-1100. Used alongside CHA2DS2-VASc per NICE NG196."
+ },
+ "2083": {
+  "calculator": "hasbled",
+  "result": 3,
+  "interpretation": "Score 3: HIGH bleeding risk (>=3). This does not by itself contraindicate anticoagulation - it flags the need for caution, correction of modifiable bleeding risk factors (e.g. uncontrolled hypertension, labile INR, concomitant antiplatelets/NSAIDs, harmful alcohol use), and more regular review, weighed against stroke risk (CHA2DS2-VASc) per NICE NG196.",
+  "working": {
+   "abnormal_liver_function": 0,
+   "abnormal_renal_function": 0,
+   "alcohol_excess": 1,
+   "bleeding_history": 0,
+   "drugs_antiplatelet_nsaid": 1,
+   "elderly_over_65": 1,
+   "high_risk_cutoff": 3,
+   "hypertension_uncontrolled": 0,
+   "labile_inr": 0,
+   "risk": "high",
+   "stroke": 0,
+   "total_score": 3
+  },
+  "reference": "Pisters R, Lane DA, Nieuwlaat R, de Vos CB, Crijns HJM, Lip GYH. A novel user-friendly score (HAS-BLED) to assess 1-year risk of major bleeding in patients with atrial fibrillation: the Euro Heart Survey. Chest. 2010;138(5):1093-1100. Used alongside CHA2DS2-VASc per NICE NG196."
+ }
+}

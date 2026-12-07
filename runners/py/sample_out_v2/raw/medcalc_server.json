@@ -1,0 +1,142 @@
+{
+ "2070": {
+  "score": 0,
+  "risk_category": "Low",
+  "annual_stroke_risk": "0.2%",
+  "risk_factors": {
+   "age": {
+    "value": 50,
+    "points": 0
+   },
+   "sex": {
+    "value": "Male",
+    "points": 0
+   },
+   "congestive_heart_failure": {
+    "value": false,
+    "points": 0
+   },
+   "hypertension": {
+    "value": false,
+    "points": 0
+   },
+   "stroke_history": {
+    "value": false,
+    "points": 0
+   },
+   "vascular_disease": {
+    "value": false,
+    "points": 0
+   },
+   "diabetes": {
+    "value": false,
+    "points": 0
+   }
+  }
+ },
+ "2071": {
+  "score": 5,
+  "risk_category": "High",
+  "annual_stroke_risk": "7.2%",
+  "risk_factors": {
+   "age": {
+    "value": 70,
+    "points": 1
+   },
+   "sex": {
+    "value": "Female",
+    "points": 1
+   },
+   "congestive_heart_failure": {
+    "value": true,
+    "points": 1
+   },
+   "hypertension": {
+    "value": true,
+    "points": 1
+   },
+   "stroke_history": {
+    "value": false,
+    "points": 0
+   },
+   "vascular_disease": {
+    "value": false,
+    "points": 0
+   },
+   "diabetes": {
+    "value": true,
+    "points": 1
+   }
+  }
+ },
+ "2072": {
+  "score": 9,
+  "risk_category": "High",
+  "annual_stroke_risk": "12.2%",
+  "risk_factors": {
+   "age": {
+    "value": 80,
+    "points": 2
+   },
+   "sex": {
+    "value": "Female",
+    "points": 1
+   },
+   "congestive_heart_failure": {
+    "value": true,
+    "points": 1
+   },
+   "hypertension": {
+    "value": true,
+    "points": 1
+   },
+   "stroke_history": {
+    "value": true,
+    "points": 2
+   },
+   "vascular_disease": {
+    "value": true,
+    "points": 1
+   },
+   "diabetes": {
+    "value": true,
+    "points": 1
+   }
+  }
+ },
+ "2073": {
+  "score": 3,
+  "risk_category": "Moderate-High",
+  "annual_stroke_risk": "3.2%",
+  "risk_factors": {
+   "age": {
+    "value": 65,
+    "points": 1
+   },
+   "sex": {
+    "value": "Male",
+    "points": 0
+   },
+   "congestive_heart_failure": {
+    "value": false,
+    "points": 0
+   },
+   "hypertension": {
+    "value": false,
+    "points": 0
+   },
+   "stroke_history": {
+    "value": true,
+    "points": 2
+   },
+   "vascular_disease": {
+    "value": false,
+    "points": 0
+   },
+   "diabetes": {
+    "value": false,
+    "points": 0
+   }
+  }
+ }
+}

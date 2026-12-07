@@ -27,7 +27,9 @@ jobs:
         shell: Rscript {0}
         run: |
           pkgs <- c("jsonlite", "admiral", "clinPK", "kidney.epi", "nephro", "egfr", "transplantr", "epocakir", "cliot", "amscorer")
-          install.packages(pkgs, Ncpus = 2)
+          extra <- if (file.exists("runners/r/EXTRA_PACKAGES.txt")) trimws(readLines("runners/r/EXTRA_PACKAGES.txt")) else character()
+          extra <- extra[nzchar(extra) & !startsWith(extra, "#")]
+          install.packages(unique(c(pkgs, extra)), Ncpus = 2)
       - name: R runner
         run: runners/r/run.sh cases.json results-r
       - name: Minimal R repros (verify/)

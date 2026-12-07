@@ -1,6 +1,6 @@
 # Reference A: sources, formulas, and choices
 
-Implementation: `ref.py` (`calc(calc_id, inputs)`). Tests: `selftest.py` (106/106 passed on 2026-12-07, Python 3.14).
+Implementation: `ref.py` (`calc(calc_id, inputs)`). Tests: `selftest.py` (166/166 passed on 2026-12-07, Python 3.14; 106 v1 checks + 60 v2 checks).
 I wrote this without reading `reference/B/` or any runner code. The scout notes told me where to look. Every constant below was checked against the source named for it.
 
 **Verification tags**
@@ -277,3 +277,209 @@ For these the selftest uses algebraic identities: equivalent published forms, kn
 | corrected_calcium | SPEC-defined; primary (Payne) uses 1.0 |
 | corrected_sodium_katz | S for Katz text (factor confirmed via Hillier abstract) |
 | corrected_sodium_hillier | P-abs |
+
+---
+
+## v2 additions
+
+Added 2026-12-07. The v1 ids are unchanged: on all 3061 v1 cases in `cases.json`, the outputs are identical (`repr`-equal) to the pre-v2 `ref.py`. I checked this against a copy saved in `/tmp/clincalc-v2-refA/`, which is not kept.
+
+- Integer scores (`child_pugh`, `curb65`, `cha2ds2_vasc`, `has_bled`) return Python `int`.
+- The others return `float`.
+- Boolean inputs go through the same `_bool` as v1.
+- Nothing here rejects or flags inputs outside a formula's validated range (for example TG ≥ 400 for Friedewald, or TG > 800 for Sampson). The formula is simply evaluated.
+
+Abstracts were retrieved with NCBI E-utilities (efetch, PubMed). Open-access full texts were retrieved with efetch (db=pmc).
+
+The full texts of Pugh 1973, Wai 2003, Friedewald 1972, Lim 2003, Lip 2010 and Pisters 2010 are paywalled or blocked to me. The PMC page for Sampson 2020 sits behind a browser check, and the PMC XML of that paper has no body. Where I could only read an abstract or a secondary source, the tag says so.
+
+### child_pugh [S: Pugh 1973 table NOT retrieved]
+- **Points:** 1 / 2 / 3 per item.
+
+  | item | 1 point | 2 points | 3 points |
+  |---|---|---|---|
+  | bilirubin (mg/dL) | `< 2` | `2 ≤ b ≤ 3` | `> 3` |
+  | albumin (g/dL) | `> 3.5` | `2.8 ≤ a ≤ 3.5` | `< 2.8` |
+  | INR | `< 1.7` | `1.7 ≤ INR ≤ 2.3` | `> 2.3` |
+  | ascites | none | mild | moderate-severe |
+  | encephalopathy | none | grade1-2 | grade3-4 |
+
+  - The middle bands are closed intervals.
+  - The total runs from 5 to 15.
+  - An unknown ascites or encephalopathy label raises `ValueError`.
+- **Primary:** Pugh RNH, Murray-Lyon IM, Dawson JL, Pietroni MC, Williams R. Br J Surg 1973;60:646 (PMID 4541913). PubMed has no abstract, and the OUP page is a paywalled PDF. I did **not** see Table I. It is commonly reproduced (secondary, not verified by me) as:
+  - bilirubin "1–2 / 2–3 / >3 mg per 100 ml"
+  - albumin "3.5 / 2.8–3.5 / <2.8 g per 100 ml"
+  - prothrombin time "1–4 / 4–6 / >6 seconds prolonged"
+- **INR bands:** SPEC binds INR to `<1.7 / 1.7–2.3 / >2.3`. They are a later substitution for Pugh's prothrombin-time seconds; Pugh did not use INR, which arrived in the 1980s. They are commonly attributed to the AASLD/ASTP minimal listing criteria (Lucey MR et al. Liver Transpl Surg 1997;3:628, PMID 9404965). The abstract I retrieved only says "a Child-Pugh score of > or = 7". The table with the INR bands was **not** retrieved, so that attribution is UNVERIFIED.
+- **Secondary text retrieved (open access):** PMC3017746 (β-blocker/varices review), table:
+  > "Serum bilirubin … mg/dL <2.0 2.0–3.0 >3.0 … Serum albumin … g/dL >3.5 3.0–3.5 <3.0 … Prothrombin time Second Prolonged INR 0–4 4–6 >6 <1.7 1.7–2.3 >2.3 … class A (score of 5–6), B (7–9), or C (10 or above)"
+
+  My bilirubin inclusive middle band "2.0–3.0" and the INR bands come from this text.
+- **Documented alternatives (a library following one of these is SPEC-VARIANT):**
+  1. **Prothrombin time in seconds** (Pugh original: 1–4 / 4–6 / >6 s prolonged) instead of INR. The SPEC inputs have no PT seconds, so this is not implementable here.
+  2. **Albumin cut-off 3.0 g/dL (30 g/L)** instead of 2.8. PMC3017746 above prints ">3.5 / 3.0–3.5 / <3.0". Pugh's own value (as commonly reproduced) is 2.8.
+  3. **Band-edge ownership.**
+     - Bilirubin exactly 2.0: Pugh's "1–2" read inclusively gives 1 point; I give 2.
+     - Albumin exactly 3.5 and 2.8: some calculators score 3.5 as 1 point; I give 2 (">3.5" is strict).
+     - INR exactly 1.7: I give 2.
+     - INR exactly 2.3: I give 2.
+     - Some calculators print the middle INR band as "1.71–2.30" or "1.8–2.3" (search-snippet secondary sources, not verified).
+  4. **PBC/PSC bilirubin bands** "1–4 / 4–10 / >10". Not in SPEC, not implemented.
+  5. **Ascites and encephalopathy wording.** Pugh's "slight/moderate" and "1 and 2 / 3 and 4" are mapped to SPEC's labels. Other texts use "easily/poorly controlled" or "minimal/advanced".
+
+### apri [P-abs for the index's existence; formula S]
+- **Formula:** `(AST / AST_ULN) × 100 / platelets(10⁹/L)`
+- **Primary:** Wai CT et al. Hepatology 2003;38:518 (PMID 12883497). The abstract names the index but does not print the formula:
+  > "A novel index, AST to platelet ratio index (APRI), was developed to amplify the opposing effects of liver fibrosis on AST and platelet count."
+- **Formula as quoted by open-access secondary sources** (full text retrieved via efetch db=pmc):
+  - PMC4620760: "In 2003, Wai et al constructed the APRI score … APRI score = [(AST/upper limit of normal range) × 100]/PLT."
+  - PMC6779592: "The APRI score = [(AST (U/L)/ULN)/PLT count (10 9 /L)] × 100."
+- **Alternatives:**
+  - **Fixed ULN (e.g. 40 U/L) hard-coded.** Example: PMC11956308, "APRI=[AST (U/L)/ULN (40 U/L)×100]/PLT". A library that ignores the supplied `ast_uln_ul` will differ whenever ULN ≠ its constant.
+  - **Platelets in /mm³ or 10³/µL.** Numerically the same as 10⁹/L.
+
+### ldl_friedewald [S; primary abstract empty]
+- **Formula:** `TC − HDL − TG/5` (all mg/dL)
+- **Primary:** Friedewald WT, Levy RI, Fredrickson DS. Clin Chem 1972;18:499 (PMID 4337382). PubMed has no abstract, and I did not see the full text.
+- **Secondary (open access):** Sajja A et al. JAMA Netw Open 2021 (PMC8554644):
+  > "Friedewald-estimated LDL-C (LDL-C F ) was calculated as total cholesterol−HDL-C−triglycerides/5. Although the Friedewald equation is not validated for triglyceride levels of 400 mg/dL or greater …"
+- **Alternatives:**
+  - **SI form `TG/2.2` in mmol/L.** It is not exactly equivalent. `/5` in mg/dL corresponds to `/2.29` in mmol/L (88.57/38.67), so SI-form libraries differ slightly after unit conversion.
+  - **Returning NA/error for TG ≥ 400 mg/dL** (the validity limit). I compute the formula regardless. A library that refuses there is following a documented limitation and is not wrong.
+
+### ldl_sampson [S×2 for coefficients; primary abstract P-abs; primary equation text NOT retrieved]
+- **Formula:**
+
+  `TC/0.948 − HDL/0.971 − (TG/8.56 + TG × nonHDL/2140 − TG²/16100) − 9.44`, with `nonHDL = TC − HDL`, all in mg/dL.
+
+  - The bracket is "equation 1" (VLDL-C).
+  - The whole expression is "equation 2" (LDL-C).
+- **Primary:** Sampson M et al. JAMA Cardiol 2020;5:540 (PMID 32101259, PMC7240357; erratum 2020;5:613 concerns figures only). The PMC record says: "Correction: This article was corrected on March 25, 2020, to fix an error in Figure 1A, Figure 3A, and Figure 4A and B." From the abstract:
+  > "Using TG and non–high-density lipoprotein cholesterol as independent variables, multiple least squares regression was used to develop an equation for very low-density lipoprotein cholesterol, which was then used in a second equation for LDL-C." … "(TG levels, ≤800 mg/dL)"
+
+  The equation itself is in the body, which I could not retrieve.
+- **Coefficients from two independent open-access secondary sources, which agree exactly:**
+  - J Lipid Res 2021 (PMC8953656): "LDL-C = total cholesterol/0.948 − HDL-C/0.971 − (TG/8.56 + [TG × non-HDL-C]/2,140 − TG 2 /16100) − 9.44"
+  - Sajja 2021 JAMA Netw Open (PMC8554644): "LDL-C = (total cholesterol/0.948) − (HDL-C/0.971) − ([triglycerides/8.56] + [triglycerides × non–HDL-C/2140] − [triglycerides squared/16 100]) − 9.44"
+- **Alternatives / pitfalls:**
+  - **nonHDL taken from measured values vs TC−HDL.** These are the same here.
+  - **Sign of the TG² term.** It is subtracted inside the VLDL bracket, so it *adds* to LDL.
+  - **NA above TG 800.**
+  - **A "modified Sampson" (2024) variant** exists on MDCalc. It is not this id.
+- **Worked example:** none retrieved, because the paper body was not readable. The selftest checks the one-line form against a two-step (eq1 then eq2) recomputation, checks the TG = 0 limit, and checks rough agreement with Friedewald at a normolipidaemic panel (123.4 vs 120).
+
+### anion_gap [P-abs + P (OA review with worked example)]
+- **Formula:** `Na − (Cl + HCO3)`, with no potassium.
+- **Sources:**
+  - Kraut JA, Madias NE. Clin J Am Soc Nephrol 2007;2:162 (PMID 17699401), abstract:
+    > "The serum anion gap … is defined as the sum of serum chloride and bicarbonate concentrations subtracted from the serum sodium concentration."
+  - Singapore Med J 2026 review "The anion gap: basic chemistry, powerful clinical implications" (PMC13132553, doi 10.4103/SINGAPOREMEDJ.SMJ-2026-101), Box 1 worked example:
+    > "AG=[Na + ]−[Cl − ]−[HCO 3 − ]=130−66−18=46"
+
+    This example is in the selftest.
+- **Alternatives:**
+  - **The potassium-inclusive gap** `(Na + K) − (Cl + HCO3)`. A library including K is SPEC-VARIANT.
+  - **The albumin-corrected AG** (`+0.25 × (40 − albumin g/L)`, same review). It is not this id.
+
+### serum_osmolality [convention; P-abs for the literature family]
+- **Formula:** `2·Na + glucose/18 + BUN/2.8`, giving mOsm/kg.
+  - Glucose is in mg/dL; /18 is ≈ the mg/dL → mmol/L factor (MW 180.16 / 10).
+  - BUN is in mg/dL; /2.8 is ≈ the mg/dL → mmol/L urea factor (28.014 = 2 N per urea).
+- **Sources:**
+  - Dorwart WV, Chalmers L. Clin Chem 1975;21:190 (PMID 1112025). Their abstract compares "13 different methods taken from the literature" and recommends the alternative:
+    > "Osmolality = 1.86 Na + (Glu/18) + - (BUN/2.8) + 9" (sic, "+ -" is in the PubMed text)
+  - The 2Na + Glu/18 + BUN/2.8 convention is quoted as "the standard formula: Osm = 2 × Na + Glucose/18 + BUN/2.8" in PMC13804545 (OA case report). Gennari FJ, NEJM 1984;310:102 (PMID 6361557) discusses calculated vs measured osmolality; its abstract does not print the formula.
+- **Alternatives:**
+  1. **Dorwart–Chalmers** `1.86·Na + Glu/18 + BUN/2.8 + 9`.
+  2. **SI form** `2·Na + glucose(mmol/L) + urea(mmol/L)`. Example: PMC13563528, "2 x Na + Glucose + Urea (all in mmol/L)". With the exact factors 18.016 and 2.8014 this differs from SPEC by < 0.05 mOsm/kg at usual values. Using glucose/18.016 instead of /18 changes the result by about 4.9e-5 × glucose (0.025 mOsm/kg at 500 mg/dL).
+  3. **Including ethanol/18 (or /3.7 or /4.6).** Not in SPEC.
+  4. **BUN/2.8 vs urea in mmol/L mix-up.** A library that treats `bun_mgdl` as urea mmol/L (no /2.8) is a units bug, not a variant.
+
+### curb65 [P-abs]
+- **Points:** one point each.
+
+  | item | scores 1 when | inequality |
+  |---|---|---|
+  | confusion | true | — |
+  | BUN | `> 19 mg/dL` | strict |
+  | respiratory rate | `≥ 30` | inclusive |
+  | blood pressure | `SBP < 90` or `DBP ≤ 60` | strict / inclusive; one point total |
+  | age | `≥ 65` | inclusive |
+
+  The total runs from 0 to 5.
+- **Primary:** Lim WS et al. Thorax 2003;58:377 (PMID 12728155, PMC1746657; I got the abstract only, full text 403). From the abstract:
+  > "one point for each of Confusion, Urea >7 mmol/l, Respiratory rate >/=30/min, low systolic(<90 mm Hg) or diastolic (</=60 mm Hg) Blood pressure), age >/=65 years (CURB-65 score)"
+- **Urea → BUN:** urea 7 mmol/L × 2.8014 = **19.6 mg/dL BUN**. SPEC binds BUN `> 19` mg/dL (strict). BUN values in (19, 19.6] score 1 here but 0 under an exact conversion.
+- **Documented alternatives (SPEC-VARIANT):**
+  1. **BUN > 19.6** (exact conversion of urea > 7 mmol/L).
+  2. **BUN ≥ 20 mg/dL.** This is the US convention, e.g. the ATS/IDSA 2019 CAP guideline (PMC6812437) minor criterion "Uremia (blood urea nitrogen level ≥ 20 mg/dl)". That is a different score's criterion, but often transplanted into CURB-65 calculators. At BUN = 20 it agrees with SPEC; it differs for 19 < BUN < 20.
+  3. **BUN > 20.**
+  4. **Urea ≥ 7** (inclusive). A library using ">=" at 7 mmol/L differs only at exactly 7 mmol/L (BUN 19.6).
+  5. **SBP ≤ 90.** A plausible library variant, NOT found in a retrieved source. Lim's abstract says "<90".
+- **Confusion** is a boolean input. Lim defines it via AMTS ≤ 8 or new disorientation (full text; not retrieved, so the definition is not verified).
+
+### cha2ds2_vasc [P-abs for the scheme; point values S]
+- **Points:**
+
+  | item | points |
+  |---|---|
+  | CHF | 1 |
+  | hypertension | 1 |
+  | age ≥ 75 | 2 |
+  | diabetes | 1 |
+  | stroke/TIA/thromboembolism | 2 |
+  | vascular disease | 1 |
+  | age 65–74 | 1 |
+  | female sex | 1 |
+
+  The total runs from 0 to 9.
+- **Age bands:** `age ≥ 75 → 2`, else `age ≥ 65 → 1`. So 74.9 → 1 and 64.9 → 0.
+- **Primary:** Lip GYH et al. Chest 2010;137:263 (PMID 19762550). The abstract names "the Birmingham 2009 schema (CHA(2)DS(2)-VASc acronym)" but has no points table. The Chest full text is 403.
+- **Points from secondary sources:**
+  - ESC 2010 AF guideline (Camm AJ et al. Eur Heart J 2010;31:2369, text read via OUP page; the tables themselves are images):
+    > "2 points are assigned for a history of stroke or TIA, or age ≥75; and 1 point each is assigned for age 65–74 years, a history of hypertension, diabetes, recent cardiac failure, vascular disease … and female sex"
+  - PMC9851457 (JAHA): "CHA 2 DS 2 ‐VASc congestive heart failure, hypertension, age ≥75 (doubled), diabetes, stroke (doubled), vascular disease, age 65 to 74 and sex category (female)"
+- **Alternatives:**
+  - **CHA₂DS₂-VA** (ESC 2024): the sex category is dropped, max 8.
+  - **Female sex alone scored 0.** This is a "risk modifier" reading used in later guidance. It is listed from memory and NOT verified against a retrieved source.
+
+### has_bled [P-abs]
+- **Points:** one point each, max 9. The `age` input is the only non-boolean.
+  - H: uncontrolled hypertension
+  - A: abnormal renal function, abnormal liver function (one point each)
+  - S: stroke
+  - B: bleeding
+  - L: labile INR
+  - E: elderly, age `> 65` (strict)
+  - D: drugs, alcohol (one point each)
+- **Primary:** Pisters R et al. Chest 2010;138:1093 (PMID 20299623), abstract:
+  > "HAS-BLED (Hypertension, Abnormal renal/liver function, Stroke, Bleeding history or predisposition, Labile international normalized ratio, Elderly (> 65 years), Drugs/alcohol concomitantly)"
+- **Corroborating text:** ESC 2010 guideline footnotes (OUP page text): "'Hypertension' is defined as systolic blood pressure >160 mmHg." It also lists "elderly (>65)".
+- **Alternatives:**
+  - **Elderly ≥ 65.** PMC9851457 prints "elderly age (≥65 years)". At age 65 exactly that gives +1 where SPEC gives 0.
+  - **Abnormal renal/liver, or drugs/alcohol, capped at 1 point each instead of 2.** This gives max 7.
+  - The input definitions (SBP > 160, Cr ≥ 200 µmol/L, bilirubin > 2×ULN, TTR < 60 %) are upstream of the boolean inputs and do not affect this id.
+
+### v2 published worked examples in selftest.py
+- **Anion gap:** SMJ 2026 Box 1 (130/66/18 → 46). Reproduced exactly.
+- **No published numeric example retrieved** for Child-Pugh, APRI, Friedewald, Sampson, osmolality, CURB-65, CHA₂DS₂-VASc or HAS-BLED. For these the selftest uses:
+  - hand arithmetic
+  - Sampson eq1 → eq2 recomputation and the TG = 0 limit
+  - every strict/inclusive band edge
+  - min/max totals
+  - `int` return type
+
+### v2 verification status
+
+| id | status |
+|---|---|
+| child_pugh | S (Pugh 1973 table not seen; INR bands per SPEC; INR origin unverified) |
+| apri | P-abs (index) + S (formula, 2 OA sources) |
+| ldl_friedewald | S (primary has no abstract; OA secondary) |
+| ldl_sampson | P-abs (method, TG ≤ 800) + S×2 (exact coefficients, two OA sources agree) |
+| anion_gap | P-abs (Kraut 2007) + OA worked example |
+| serum_osmolality | convention (OA quote) + P-abs Dorwart 1975 for the alternative |
+| curb65 | P-abs (thresholds and inequalities quoted from the Lim 2003 abstract); BUN 19 is SPEC's conversion |
+| cha2ds2_vasc | P-abs (acronym) + S (points: ESC 2010 text, JAHA) |
+| has_bled | P-abs (Elderly > 65 quoted) |

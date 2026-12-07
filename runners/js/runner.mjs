@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// JS/npm runner for the clincalc audit (contract: ../../SPEC.md v1).
+// JS/npm runner for the clincalc audit (contract: ../../SPEC.md v1 + "v2 additions").
 //
 // Usage: node runner.mjs <cases.json> <outdir>
 // Writes <outdir>/results/<lib>.json and <outdir>/provenance.json.
@@ -59,6 +59,28 @@ function leadingNumber(str) {
   return parseFloat(m[1]);
 }
 
+// v2: thresholds the RUNNER applies where a library only accepts a pre-thresholded boolean or a
+// category (clixa-core curb65/hasbled/chadsvasc age band, oath-mcp chadsvasc age_group and child_pugh
+// lab categories). For those inputs the library is tested only on its summation; provenance lists
+// them under runner_derived_inputs so the comparison can tell them apart.
+const curb65Flags = (i) => ({
+  c: !!i.confusion,
+  u: i.bun_mgdl > 19, // SPEC: BUN > 19 mg/dL
+  r: i.rr >= 30,
+  b: i.sbp < 90 || i.dbp <= 60,
+  a: i.age >= 65,
+});
+const CURB65_DERIVED = { u: 'bun_mgdl > 19', r: 'rr >= 30', b: 'sbp < 90 || dbp <= 60', a: 'age >= 65' };
+const chadsAgeBand = (age) => (age >= 75 ? 2 : age >= 65 ? 1 : 0);
+const hasbledElderly = (age) => age > 65; // SPEC: elderly = age > 65
+const cpBili = (x) => (x < 2 ? 1 : x <= 3 ? 2 : 3);
+const cpAlb = (x) => (x > 3.5 ? 1 : x >= 2.8 ? 2 : 3);
+const cpInr = (x) => (x < 1.7 ? 1 : x <= 2.3 ? 2 : 3);
+const pick = (map, v, what) => {
+  if (!(v in map)) throw new Error(`unknown ${what} ${JSON.stringify(v)}`);
+  return map[v];
+};
+
 // ---------------------------------------------------------------- adapters
 async function buildAdapters() {
   const A = [];
@@ -102,6 +124,13 @@ async function buildAdapters() {
           conversions: 'none',
           output: 'return value (unrounded number, or null)',
           fn: (i) => ix.calculateFIB4({ age: i.age, biomarkers: { AST: i.ast_ul, ALT: i.alt_ul, Platelets: i.platelets_1e9l } }),
+        },
+        apri: {
+          function: 'indices.calculateAPRI({ biomarkers: { AST, Platelets } })',
+          args: { 'biomarkers.AST': 'ast_ul', 'biomarkers.Platelets': 'platelets_1e9l (10^9/L)', ast_uln_ul: 'NOT PASSED: the library has no ULN input' },
+          conversions: 'none',
+          output: 'return value (unrounded number, or null if AST/platelets missing or platelets <= 0). Source: (AST / astULN) * 100 / platelets with astULN hard-coded to 40 U/L, so the case\'s ast_uln_ul is ignored; results differ from SPEC whenever ast_uln_ul != 40.',
+          fn: (i) => ix.calculateAPRI({ biomarkers: { AST: i.ast_ul, Platelets: i.platelets_1e9l } }),
         },
         bmi: {
           function: "computeDerivedBiomarkers([{ code: 'TotalMass', value: weight_kg }], { userContext: { heightCm } }).find(b => b.code === 'BMI').value",
@@ -194,6 +223,40 @@ async function buildAdapters() {
           output: `${note} Display rounded to integer ms. Validation: qt 200-700, hr 30-220.`,
           fn: (i) => row('qtc', { qt: i.qt_ms, hr: i.hr_bpm }, 'QTc — Fridericia'),
         },
+        // ---- v2 ----
+        anion_gap: {
+          function: "runTool('ag', { na, cl, hco }).result.rows['Anion gap']",
+          args: { na: 'na_mmol', cl: 'cl_mmol', hco: 'hco3_mmol', alb: 'not passed (optional; only adds an albumin-corrected row)' }, conversions: 'none',
+          output: `${note} Na - (Cl + HCO3). Display rounded to 1 dp (toFixed(1)). Validation: na 100-180, cl 60-140, hco 2-50.`,
+          fn: (i) => row('ag', { na: i.na_mmol, cl: i.cl_mmol, hco: i.hco3_mmol }, 'Anion gap'),
+        },
+        serum_osmolality: {
+          function: "runTool('osm', { na, glu, bun }).result.rows['Calculated osmolality']",
+          args: { na: 'na_mmol', glu: 'glucose_mgdl', bun: 'bun_mgdl' }, conversions: 'none',
+          output: `${note} 2*Na + glu/18 + BUN/2.8. Display rounded to 1 dp. Validation: na 100-180, glu 20-1500, bun 1-200 (BUN 0 -> ERR).`,
+          fn: (i) => row('osm', { na: i.na_mmol, glu: i.glucose_mgdl, bun: i.bun_mgdl }, 'Calculated osmolality'),
+        },
+        cha2ds2_vasc: {
+          function: "runTool('chadsvasc', { c, h, age, d, s, v, f }).result.rows['Score']",
+          args: { c: 'chf', h: 'htn', age: "age band '0'|'1'|'2' computed by the runner", d: 'diabetes', s: 'stroke_tia', v: 'vascular', f: "sex === 'F'" }, conversions: 'none',
+          runner_derived_inputs: { age: "age >= 75 -> '2', age >= 65 -> '1', else '0' (the library takes only the band)" },
+          output: `${note} Row 'Score' is "<s> / 9"; leading integer taken. Library sums c+h+age band+d+2*s+v+f.`,
+          fn: (i) => row('chadsvasc', { c: !!i.chf, h: !!i.htn, age: String(chadsAgeBand(i.age)), d: !!i.diabetes, s: !!i.stroke_tia, v: !!i.vascular, f: sexMF(i.sex) === 'F' }, 'Score'),
+        },
+        has_bled: {
+          function: "runTool('hasbled', { h, a1, a2, s, b, l, e, d1, d2 }).result.rows['Score']",
+          args: { h: 'htn_uncontrolled', a1: 'abnormal_renal', a2: 'abnormal_liver', s: 'stroke', b: 'bleeding', l: 'labile_inr', e: 'age > 65 (runner)', d1: 'drugs', d2: 'alcohol' }, conversions: 'none',
+          runner_derived_inputs: { e: 'age > 65 (SPEC v2)' },
+          output: `${note} Row 'Score' is "<s> / 9"; leading integer taken. Library counts true checkboxes.`,
+          fn: (i) => row('hasbled', { h: !!i.htn_uncontrolled, a1: !!i.abnormal_renal, a2: !!i.abnormal_liver, s: !!i.stroke, b: !!i.bleeding, l: !!i.labile_inr, e: hasbledElderly(i.age), d1: !!i.drugs, d2: !!i.alcohol }, 'Score'),
+        },
+        curb65: {
+          function: "runTool('curb65', { c, u, r, b, a }).result.rows['Score']",
+          args: { c: 'confusion', u: 'bun_mgdl > 19 (runner)', r: 'rr >= 30 (runner)', b: 'sbp < 90 || dbp <= 60 (runner)', a: 'age >= 65 (runner)' }, conversions: 'none',
+          runner_derived_inputs: CURB65_DERIVED,
+          output: `${note} Row 'Score' is "<s> / 5"; leading integer taken. Library only counts true checkboxes; every threshold is applied by the runner.`,
+          fn: (i) => row('curb65', curb65Flags(i), 'Score'),
+        },
       },
     });
   }
@@ -239,6 +302,26 @@ async function buildAdapters() {
           conversions: 'none',
           output: `${note} Factor 1.6 (Katz). Display rounded to 1 dp (toFixed(1)).`,
           fn: (i) => runCli('corrected-sodium', { sodium: i.na_mmol, glucose: i.glucose_mgdl }, 'Corrected Na'),
+        },
+        // ---- v2 ----
+        serum_osmolality: {
+          function: `ceddcozum osmolality --args '{"mode":"serum","sodium":Na,"glucose":G,"bun":B}' --format json -> row 'Serum Osmolality' (calculateSerumOsmolality)`,
+          args: { mode: 'serum', sodium: 'na_mmol', glucose: 'glucose_mgdl', bun: 'bun_mgdl' },
+          conversions: 'none',
+          output: `${note} 2*Na + glucose/18 + BUN/2.8, rounded to 1 dp (Math.round(x*10)/10, then toFixed(1)). Validation uses truthiness: glucose 0 or BUN 0 makes the tool return a 'Note' row instead of a value (reported as ERR with the note text).`,
+          fn: (i) => {
+            try {
+              return runCli('osmolality', { mode: 'serum', sodium: i.na_mmol, glucose: i.glucose_mgdl, bun: i.bun_mgdl }, 'Serum Osmolality');
+            } catch (e) {
+              // On invalid input this tool emits a single {label:'Note'} row rather than 'Error'.
+              if (/row Serum Osmolality not found/.test(e.message)) {
+                const out = execFileSync(process.execPath, [cli, 'osmolality', '--args', JSON.stringify({ mode: 'serum', sodium: i.na_mmol, glucose: i.glucose_mgdl, bun: i.bun_mgdl }), '--format', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30000 });
+                const n = JSON.parse(out).find((x) => x.label === 'Note');
+                if (n) throw new Error(`library note: ${n.value}`);
+              }
+              throw e;
+            }
+          },
         },
       },
     });
@@ -334,6 +417,36 @@ async function buildAdapters() {
           conversions: 'none', output: `${note} Integer, clamped 6-40 by the engine.`,
           fn: (i) => val('meld', { creatinine: i.scr_mgdl, bilirubin: i.bili_mgdl, inr: i.inr, sodium: i.na_mmol, albumin: i.albumin_gdl, age_at_registration: 40, sex: sexWord(i.sex), dialysis: !!i.dialysis }, 'meld'),
         },
+        // ---- v2 ----
+        anion_gap: {
+          function: "run('anion_gap', { sodium, chloride, bicarbonate }).results['anion_gap']",
+          args: { sodium: 'na_mmol (bare number = mEq/L)', chloride: 'cl_mmol', bicarbonate: 'hco3_mmol', albumin: 'not passed (optional; omitting it suppresses only the corrected outputs)' },
+          conversions: 'none', output: `${note} Na - (Cl + HCO3), 1 dp. Hard limits: Na 80-200, Cl 50-150, HCO3 1-60.`,
+          fn: (i) => val('anion_gap', { sodium: i.na_mmol, chloride: i.cl_mmol, bicarbonate: i.hco3_mmol }, 'anion_gap'),
+        },
+        cha2ds2_vasc: {
+          function: "run('chadsvasc', { age_group, sex, chf, hypertension, stroke_history, vascular_disease, diabetes }).results['score']",
+          args: { age_group: "'under_65'|'age_65_74'|'age_75_plus' computed by the runner", sex: "sex -> 'male'|'female'", chf: 'chf', hypertension: 'htn', stroke_history: 'stroke_tia', vascular_disease: 'vascular', diabetes: 'diabetes' },
+          runner_derived_inputs: { age_group: "age >= 75 -> 'age_75_plus', age >= 65 -> 'age_65_74', else 'under_65' (the engine takes only the band)" },
+          conversions: 'none', output: `${note} Integer. Points come from specs/chadsvasc.yaml (enum points + boolean truePoints, stroke 2).`,
+          fn: (i) => val('chadsvasc', { age_group: ['under_65', 'age_65_74', 'age_75_plus'][chadsAgeBand(i.age)], sex: sexWord(i.sex), chf: !!i.chf, hypertension: !!i.htn, stroke_history: !!i.stroke_tia, vascular_disease: !!i.vascular, diabetes: !!i.diabetes }, 'score'),
+        },
+        child_pugh: {
+          function: "run('child_pugh', { bilirubin_category, albumin_category, inr_category, ascites, encephalopathy }).results['score']",
+          args: { bilirubin_category: "bili_mgdl -> 'low'|'moderate'|'high' (runner)", albumin_category: "albumin_gdl -> 'high'|'moderate'|'low' (runner)", inr_category: "inr -> 'low'|'moderate'|'high' (runner)", ascites: "none|mild|moderate-severe -> 'none'|'mild'|'moderate'", encephalopathy: "none|grade1-2|grade3-4 -> 'none'|'mild'|'severe'" },
+          runner_derived_inputs: { bilirubin_category: '<2 low, 2-3 moderate, >3 high', albumin_category: '>3.5 high, 2.8-3.5 moderate, <2.8 low', inr_category: '<1.7 low, 1.7-2.3 moderate, >2.3 high' },
+          conversions: 'none', output: `${note} Integer 5-15. The engine takes only categories (no lab values), so lab thresholds are the runner's; points come from specs/child_pugh.yaml.`,
+          fn: (i) => {
+            const b = cpBili(i.bili_mgdl); const a = cpAlb(i.albumin_gdl); const n = cpInr(i.inr);
+            return val('child_pugh', {
+              bilirubin_category: ['low', 'moderate', 'high'][b - 1],
+              albumin_category: ['high', 'moderate', 'low'][a - 1],
+              inr_category: ['low', 'moderate', 'high'][n - 1],
+              ascites: pick({ none: 'none', mild: 'mild', 'moderate-severe': 'moderate' }, i.ascites, 'ascites'),
+              encephalopathy: pick({ none: 'none', 'grade1-2': 'mild', 'grade3-4': 'severe' }, i.encephalopathy, 'encephalopathy'),
+            }, 'score');
+          },
+        },
       },
     });
   }
@@ -380,6 +493,7 @@ for (const a of adapters) {
     weekly_downloads: DOWNLOADS[a.pkg],
     calcs: Object.fromEntries(Object.entries(a.calcs).map(([id, s]) => [id, {
       function: s.function, args: s.args, conversions: s.conversions, output: s.output,
+      runner_derived_inputs: s.runner_derived_inputs, // v2 only; undefined (omitted from JSON) elsewhere
     }])),
   };
   const n = Object.values(res).filter((v) => v !== 'NA').length;

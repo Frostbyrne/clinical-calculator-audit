@@ -4,7 +4,8 @@ Files in this directory:
 - `run.R`: the runner.
 - `run.sh <cases.json> <outdir>`: wrapper around `run.R`.
 - `ci-steps.yml`: GitHub Actions job.
-- `sample_cases.json`: 72 cases, 3 per id.
+- `sample_cases.json`: 99 cases, 3 per id (ids 0-71 are v1, ids 72-98 are the v2 ids).
+- `EXTRA_PACKAGES.txt`: extra CRAN packages the R job must install beyond the workflow's list, one per line. **It is empty on purpose**: every v2 mapping uses cliot or transplantr, which are already installed (see "v2 additions" below).
 
 ## Status: written but never executed
 
@@ -31,7 +32,9 @@ R is not installed on the authoring machine, and installing it locally was not a
 
 How results are encoded:
 - `"ERR:library returned NA [warnings: ...]"` means the library itself returned NA, for example because it refused the input.
-- `"NA"` is used only where the runner decides the library cannot take that case. Currently that is only amscorer `meld3` with dialysis=TRUE.
+- `"NA"` is used only where the runner decides the library cannot take that case. There are two such cases:
+  - amscorer `meld3` with dialysis=TRUE;
+  - cliot `apri` when `ast_uln_ul` is not 40, because cliot hard-codes the ULN.
 - Non-finite results become `"ERR:non-finite result ..."`.
 - Numbers are written with `jsonlite::toJSON(digits = NA)`, which keeps 15 significant digits.
 
@@ -207,11 +210,78 @@ Quirks:
 - `meld_3` has **no dialysis input**. Cases with dialysis=TRUE are reported as `"NA"`; non-dialysis cases are evaluated normally.
 - Sex is 1 for male and 0 for female, as documented. Internally the code flips this to a female indicator.
 
+## v2 additions (SPEC "v2 additions")
+
+These were added on 2026-12-07. As with v1, they come only from reading the CRAN source: cliot 1.0.0 (`R/neelpackage.R` plus `man/*.Rd`) and transplantr 0.2.0 (`R/liver.R`). **None of them has been executed.** The v1 mappings were left unchanged.
+
+The v2 mappings use stricter input helpers (`req`, `rnum`, `b01`, `relabel`). A missing or wrongly typed canonical input becomes a runner `ERR:`, never a silent default. Booleans are converted from `true`/`false` to 1/0, which is the encoding cliot documents ("Numeric (0 or 1)").
+
+| Id | cliot 1.0.0 | transplantr 0.2.0 |
+|---|---|---|
+| `child_pugh` | `child_pugh_score(...)$Child_Pugh_Score` | - |
+| `apri` | `apri(ast, plt)` (only when ULN = 40; see below) | `apri(ast, plt, ast_uln)` |
+| `ldl_friedewald` | `calculate_ldl(..., units = "mg/dL")$LDL_Cholesterol` | - |
+| `ldl_sampson` | - | - |
+| `anion_gap` | `calculate_anion_gap(na, cl, hco3)$Anion_Gap` | - |
+| `serum_osmolality` | `calculate_serum_osmolality(na, glu, bun, ethanol = 0)$Calculated_Osmolality` | - |
+| `curb65` | `curb65_pneumonia_severity(..., bun_units = "mg/dL")$CURB65_Score` | - |
+| `cha2ds2_vasc` | `cha2ds2_vasc_score(...)$CHA2DS2_VASc_Score` | - |
+| `has_bled` | `has_bled_score(...)$HAS_BLED_Score` | - |
+
+I checked that each cliot function used here is defined exactly once in the 53k-line file. cliot exports everything through `exportPattern("^[[:alpha:]]+")`.
+
+### cliot: encodings and quirks
+- **`child_pugh`**:
+  - Ascites labels are mapped `none`/`mild`/`moderate-severe` to `"none"`/`"slight"`/`"moderate"`. These are the documented options, worth +1/+2/+3.
+  - Encephalopathy labels are mapped `none`/`grade1-2`/`grade3-4` to `"none"`/`"grade_1_2"`/`"grade_3_4"`.
+  - `pbc_or_psc = 0`, so the standard bilirubin cut-offs (2 and 3 mg/dL) apply rather than the PBC/PSC ones (4 and 10).
+  - The cut-offs read from the source match SPEC: bilirubin <2 / 2-3 / >3; albumin >3.5 / 2.8-3.5 / <2.8; INR <1.7 / 1.7-2.3 / >2.3.
+- **`apri`. Candidate finding.**
+  - The source is `x <- (ast / 40) / (plt * 100)`. It divides by 100 where it should multiply.
+  - Results are therefore 10^4 times smaller than Wai 2003 APRI, `(AST/ULN) * 100 / plt`. The Rd cites Wai 2003 and gives interpretation thresholds of 0.7 and 1.0.
+  - Example: AST 80, platelets 100 should give 2.0; the source gives 2e-04.
+  - The function also has no ULN argument (40 is hard-coded), so cases with `ast_uln_ul != 40` are reported as `"NA"`.
+  - Smoke lines print both values so CI can confirm.
+- **`ldl_friedewald`**:
+  - Computes TC - HDL - TG/5, rounded to 2 decimals by the library.
+  - TG > 400 only sets a `Validity` text note; a number is still returned and scored.
+  - cliot has no Sampson or Martin-Hopkins option.
+- **`anion_gap`**: `albumin` is not passed, so the plain Na - (Cl + HCO3) is used, rounded to 1 decimal.
+- **`serum_osmolality`**: computes 2*Na + glucose/18 + BUN/2.8 with `ethanol = 0`, rounded to 1 decimal.
+- **`curb65`**:
+  - BUN is in mg/dL, with the criterion BUN > 19.
+  - The other criteria are RR >= 30; SBP < 90 or DBP <= 60; age >= 65. All match SPEC.
+  - The mmol/L path (`bun * 2.8`) is not exercised.
+- **`cha2ds2_vasc`**:
+  - Sex is passed as `"male"`/`"female"`; the library lower-cases it, and the docs say `"Male"`/`"Female"`.
+  - Age points are >=75 for 2 and >=65 for 1; stroke/TIA is worth 2.
+- **`has_bled`. Caveat.**
+  - The library takes `elderly_gt_65` as a 0/1 flag, not an age.
+  - The runner derives the flag as `age > 65`, following SPEC and the library's Rd ("Age > 65 years").
+  - The age threshold is therefore the runner's, not the library's, and is **not under test** for cliot. Only the summing of the nine items is tested.
+  - `hypertension` is documented as "uncontrolled SBP > 160", so `htn_uncontrolled` is passed to it.
+- All v2 outputs are integers, except LDL (2 decimals), the anion gap (1 decimal) and osmolality (1 decimal), which are rounded by the library.
+
+### transplantr: `apri`
+- The source is `ast / ast_uln / plt * 100`, which is Wai 2003 APRI.
+- ULN is passed through from `ast_uln_ul`.
+- Output is unrounded.
+- The package's own test expects `apri(38, 150, 40)` to give 0.63.
+
+### Packages searched, and why `EXTRA_PACKAGES.txt` is empty
+I grepped the R sources of every package already used for these terms: Child-Pugh, APRI, Friedewald, Sampson, anion gap, osmolality, CURB, CHA2DS2, HAS-BLED. Only cliot and transplantr matched. admiral, clinPK, kidney.epi, nephro, egfr, epocakir and amscorer implement none of the v2 ids.
+
+I also searched the titles in the CRAN package list (`available_packages_by_name`, 2026-12-07) for clinical-score, liver, lipid, AF and pneumonia keywords. I then downloaded and grepped clintools, clinical, MAFLD, RiskScorescvd, clinpubr, clinmon and CVrisk; none implements a v2 id. clinpubr's only match was a vignette column name, and CVrisk's was an LDL input to the PCE equations.
+
+I found no CRAN package with a Sampson (NIH equation 2) LDL. This search was title-based plus targeted greps, not a full-text grep of all of CRAN, so a package that hides such a function behind an unrelated title could have been missed.
+
 ## Ids no R library here provides
 
 - `qtc_hodges`: only cliot provides it.
 - `meld3`: only amscorer provides it.
 - `fib4`, `corrected_calcium`, `corrected_sodium_*`: only cliot provides them.
+- `ldl_sampson`: **no R package** found (see v2 additions).
+- `child_pugh`, `ldl_friedewald`, `anion_gap`, `serum_osmolality`, `curb65`, `cha2ds2_vasc`, `has_bled`: only cliot provides them. `apri` comes from cliot and transplantr.
 
 ## Not verified / open items
 
@@ -225,3 +295,5 @@ Quirks:
   - the length-1 ethnicity drop;
   - rejection of age 18.
 - The admiral SI-unit CRCL branch, and every library's SI-unit paths, are not exercised. All calls use mg/dL.
+- v2: none of the nine v2 mappings has been executed. The `SMOKE map ...` lines run canonical inputs through the runner's own mapping functions; they check label and boolean conversion and the ULN rule against hand-computed SPEC values. They are the first thing to check in CI.
+- v2: the cliot APRI defect (division by `plt * 100`) was read from the source and has not been executed.

@@ -1,0 +1,480 @@
+{
+ "_meta": {
+  "runner": "runners/js/runner.mjs",
+  "node": "v22.23.4",
+  "package_prefix": "/tmp/clincalc-v2-runners/js",
+  "downloads_source": "api.npmjs.org last-week 2026-11-30..2026-12-06",
+  "na_meaning": "'NA' = this library does not provide (or we did not map) that calculator id"
+ },
+ "medcalc": {
+  "package": "medcalc",
+  "version": "0.2.0",
+  "weekly_downloads": 25,
+  "calcs": {
+   "egfr_ckdepi2021": {
+    "function": "import { ckdEpi } from 'medcalc'; ckdEpi({ creat, gender, age })",
+    "args": {
+     "creat": "scr_mgdl (mg/dL, as-is)",
+     "gender": "sex ('M'|'F'; any value other than 'M' is treated as female)",
+     "age": "age"
+    },
+    "conversions": "none",
+    "output": "return value (number). Library rounds to 0.1 internally: Math.round(result*10)/10. Returns undefined on invalid input."
+   }
+  }
+ },
+ "precisa-saude-calculadoras-clinicas": {
+  "package": "@precisa-saude/calculadoras-clinicas",
+  "version": "1.2.1",
+  "weekly_downloads": 50,
+  "calcs": {
+   "egfr_ckdepi2021": {
+    "function": "import { indices } from '@precisa-saude/calculadoras-clinicas'; indices.calculateEGFR({ age, sex, biomarkers: { Creatinine } })",
+    "args": {
+     "age": "age",
+     "sex": "sex ('M'|'F'; anything other than 'F' is male)",
+     "biomarkers.Creatinine": "scr_mgdl (mg/dL, as-is; JSDoc says mg/dL)"
+    },
+    "conversions": "none",
+    "output": "return value (unrounded number, or null on invalid input)"
+   },
+   "fib4": {
+    "function": "indices.calculateFIB4({ age, biomarkers: { AST, ALT, Platelets } })",
+    "args": {
+     "age": "age",
+     "biomarkers.AST": "ast_ul",
+     "biomarkers.ALT": "alt_ul",
+     "biomarkers.Platelets": "platelets_1e9l (10^9/L)"
+    },
+    "conversions": "none",
+    "output": "return value (unrounded number, or null)"
+   },
+   "apri": {
+    "function": "indices.calculateAPRI({ biomarkers: { AST, Platelets } })",
+    "args": {
+     "biomarkers.AST": "ast_ul",
+     "biomarkers.Platelets": "platelets_1e9l (10^9/L)",
+     "ast_uln_ul": "NOT PASSED: the library has no ULN input"
+    },
+    "conversions": "none",
+    "output": "return value (unrounded number, or null if AST/platelets missing or platelets <= 0). Source: (AST / astULN) * 100 / platelets with astULN hard-coded to 40 U/L, so the case's ast_uln_ul is ignored; results differ from SPEC whenever ast_uln_ul != 40."
+   },
+   "bmi": {
+    "function": "computeDerivedBiomarkers([{ code: 'TotalMass', value: weight_kg }], { userContext: { heightCm } }).find(b => b.code === 'BMI').value",
+    "args": {
+     "TotalMass.value": "weight_kg",
+     "userContext.heightCm": "height_cm"
+    },
+    "conversions": "none",
+    "output": "the 'BMI' entry's value. Library applies parseFloat(raw.toPrecision(10)). The library skips BMI (no entry) when heightCm is outside [50, 250]; reported as ERR."
+   }
+  }
+ },
+ "clixa-core": {
+  "package": "clixa-core",
+  "version": "0.1.2",
+  "weekly_downloads": 16,
+  "calcs": {
+   "bmi": {
+    "function": "runTool('bmi', { wt, ht }).result.rows['BMI']",
+    "args": {
+     "wt": "weight_kg",
+     "ht": "height_cm"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Display rounded to 1 dp (toFixed(1)). Validation: wt 0.5-400, ht 30-250."
+   },
+   "ibw_devine": {
+    "function": "runTool('ibw', { sex, ht }).result.rows['Ideal body weight']",
+    "args": {
+     "sex": "sex -> 'm'|'f'",
+     "ht": "height_cm"
+    },
+    "conversions": "none (library divides cm by 2.54 itself)",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Display rounded to 1 dp. Below 60 in the value is still reported (extrapolated, may go below base). Validation: ht 120-230."
+   },
+   "bsa_mosteller": {
+    "function": "runTool('bsa', { wt, ht }).result.rows['Body surface area']",
+    "args": {
+     "wt": "weight_kg",
+     "ht": "height_cm"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Tool is Mosteller (sqrt(ht*wt/3600)). Display rounded to 2 dp."
+   },
+   "crcl_cg": {
+    "function": "runTool('crcl', { sex, age, wt, cr }).result.rows['Creatinine clearance']",
+    "args": {
+     "sex": "sex -> 'm'|'f'",
+     "age": "age",
+     "wt": "weight_kg",
+     "cr": "scr_mgdl (mg/dL base unit)"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Display rounded to 1 dp. Validation: age 18-110, wt 20-300, cr 0.1-25."
+   },
+   "egfr_ckdepi2021": {
+    "function": "runTool('egfr', { sex, age, cr }).result.rows['eGFR']",
+    "args": {
+     "sex": "sex -> 'm'|'f'",
+     "age": "age",
+     "cr": "scr_mgdl (mg/dL base unit)"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Display rounded to integer (Math.round). Validation: age 18-110, cr 0.1-25."
+   },
+   "corrected_calcium": {
+    "function": "runTool('cca', { ca, alb }).result.rows['Corrected calcium']",
+    "args": {
+     "ca": "ca_mgdl",
+     "alb": "albumin_gdl"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Display rounded to 1 dp. Validation: ca 2-20, alb 0.5-6."
+   },
+   "corrected_sodium_katz": {
+    "function": "runTool('cna', { na, glu }).result.rows['Corrected sodium']",
+    "args": {
+     "na": "na_mmol",
+     "glu": "glucose_mgdl"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Factor 1.6 (Katz). Display rounded to 1 dp. Validation: na 100-180, glu 100-1500 (glucose < 100 -> ERR)."
+   },
+   "meld_na": {
+    "function": "runTool('meldna', { bili, inr, cr, na, dial }).result.rows['MELD-Na']",
+    "args": {
+     "bili": "bili_mgdl",
+     "inr": "inr",
+     "cr": "scr_mgdl",
+     "na": "na_mmol",
+     "dial": "dialysis (bool)"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Integer MELD-Na as returned (library rounds MELD(i) to an integer before the Na step, then rounds again and clamps 6-40). Validation: bili 0.1-60, inr 0.5-15, cr 0.1-15, na 100-160."
+   },
+   "qtc_bazett": {
+    "function": "runTool('qtc', { qt, hr }).result.rows['QTc — Bazett']",
+    "args": {
+     "qt": "qt_ms",
+     "hr": "hr_bpm"
+    },
+    "conversions": "none (library computes RR = 60/hr in s)",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Display rounded to integer ms. Validation: qt 200-700, hr 30-220."
+   },
+   "qtc_fridericia": {
+    "function": "runTool('qtc', { qt, hr }).result.rows['QTc — Fridericia']",
+    "args": {
+     "qt": "qt_ms",
+     "hr": "hr_bpm"
+    },
+    "conversions": "none (library computes RR = 60/hr in s)",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Display rounded to integer ms. Validation: qt 200-700, hr 30-220."
+   },
+   "anion_gap": {
+    "function": "runTool('ag', { na, cl, hco }).result.rows['Anion gap']",
+    "args": {
+     "na": "na_mmol",
+     "cl": "cl_mmol",
+     "hco": "hco3_mmol",
+     "alb": "not passed (optional; only adds an albumin-corrected row)"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Na - (Cl + HCO3). Display rounded to 1 dp (toFixed(1)). Validation: na 100-180, cl 60-140, hco 2-50."
+   },
+   "serum_osmolality": {
+    "function": "runTool('osm', { na, glu, bun }).result.rows['Calculated osmolality']",
+    "args": {
+     "na": "na_mmol",
+     "glu": "glucose_mgdl",
+     "bun": "bun_mgdl"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). 2*Na + glu/18 + BUN/2.8. Display rounded to 1 dp. Validation: na 100-180, glu 20-1500, bun 1-200 (BUN 0 -> ERR)."
+   },
+   "cha2ds2_vasc": {
+    "function": "runTool('chadsvasc', { c, h, age, d, s, v, f }).result.rows['Score']",
+    "args": {
+     "c": "chf",
+     "h": "htn",
+     "age": "age band '0'|'1'|'2' computed by the runner",
+     "d": "diabetes",
+     "s": "stroke_tia",
+     "v": "vascular",
+     "f": "sex === 'F'"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Row 'Score' is \"<s> / 9\"; leading integer taken. Library sums c+h+age band+d+2*s+v+f.",
+    "runner_derived_inputs": {
+     "age": "age >= 75 -> '2', age >= 65 -> '1', else '0' (the library takes only the band)"
+    }
+   },
+   "has_bled": {
+    "function": "runTool('hasbled', { h, a1, a2, s, b, l, e, d1, d2 }).result.rows['Score']",
+    "args": {
+     "h": "htn_uncontrolled",
+     "a1": "abnormal_renal",
+     "a2": "abnormal_liver",
+     "s": "stroke",
+     "b": "bleeding",
+     "l": "labile_inr",
+     "e": "age > 65 (runner)",
+     "d1": "drugs",
+     "d2": "alcohol"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Row 'Score' is \"<s> / 9\"; leading integer taken. Library counts true checkboxes.",
+    "runner_derived_inputs": {
+     "e": "age > 65 (SPEC v2)"
+    }
+   },
+   "curb65": {
+    "function": "runTool('curb65', { c, u, r, b, a }).result.rows['Score']",
+    "args": {
+     "c": "confusion",
+     "u": "bun_mgdl > 19 (runner)",
+     "r": "rr >= 30 (runner)",
+     "b": "sbp < 90 || dbp <= 60 (runner)",
+     "a": "age >= 65 (runner)"
+    },
+    "conversions": "none",
+    "output": "clixa-core returns only display strings; value = parseFloat of the leading number of the named result row (no other processing). Row 'Score' is \"<s> / 5\"; leading integer taken. Library only counts true checkboxes; every threshold is applied by the runner.",
+    "runner_derived_inputs": {
+     "u": "bun_mgdl > 19",
+     "r": "rr >= 30",
+     "b": "sbp < 90 || dbp <= 60",
+     "a": "age >= 65"
+    }
+   }
+  }
+ },
+ "ceddcozum": {
+  "package": "ceddcozum",
+  "version": "0.3.7",
+  "weekly_downloads": 243,
+  "calcs": {
+   "bsa_mosteller": {
+    "function": "ceddcozum bsa --args '{\"weight\":W,\"height\":H,\"method\":\"mosteller\"}' --format json -> row 'Mosteller' (calculateBSAMosteller)",
+    "args": {
+     "weight": "weight_kg",
+     "height": "height_cm",
+     "method": "mosteller"
+    },
+    "conversions": "none",
+    "output": "ceddcozum is a CLI (importing it runs main()); each case spawns `node ceddcozum/dist/index.js <tool> --args '<json>' --format json`. Value = parseFloat of the named row's display string. Display rounded to 2 dp (toFixed(2))."
+   },
+   "bsa_dubois": {
+    "function": "ceddcozum bsa --args '{\"weight\":W,\"height\":H,\"method\":\"dubois\"}' --format json -> row 'DuBois' (calculateBSADuBois)",
+    "args": {
+     "weight": "weight_kg",
+     "height": "height_cm",
+     "method": "dubois"
+    },
+    "conversions": "none",
+    "output": "ceddcozum is a CLI (importing it runs main()); each case spawns `node ceddcozum/dist/index.js <tool> --args '<json>' --format json`. Value = parseFloat of the named row's display string. Display rounded to 2 dp (toFixed(2))."
+   },
+   "bsa_haycock": {
+    "function": "ceddcozum bsa --args '{\"weight\":W,\"height\":H,\"method\":\"haycock\"}' --format json -> row 'Haycock' (calculateBSAHaycock)",
+    "args": {
+     "weight": "weight_kg",
+     "height": "height_cm",
+     "method": "haycock"
+    },
+    "conversions": "none",
+    "output": "ceddcozum is a CLI (importing it runs main()); each case spawns `node ceddcozum/dist/index.js <tool> --args '<json>' --format json`. Value = parseFloat of the named row's display string. Display rounded to 2 dp (toFixed(2))."
+   },
+   "corrected_sodium_katz": {
+    "function": "ceddcozum corrected-sodium --args '{\"sodium\":Na,\"glucose\":G}' --format json -> row 'Corrected Na' (calculateCorrectedSodium)",
+    "args": {
+     "sodium": "na_mmol",
+     "glucose": "glucose_mgdl"
+    },
+    "conversions": "none",
+    "output": "ceddcozum is a CLI (importing it runs main()); each case spawns `node ceddcozum/dist/index.js <tool> --args '<json>' --format json`. Value = parseFloat of the named row's display string. Factor 1.6 (Katz). Display rounded to 1 dp (toFixed(1))."
+   },
+   "serum_osmolality": {
+    "function": "ceddcozum osmolality --args '{\"mode\":\"serum\",\"sodium\":Na,\"glucose\":G,\"bun\":B}' --format json -> row 'Serum Osmolality' (calculateSerumOsmolality)",
+    "args": {
+     "mode": "serum",
+     "sodium": "na_mmol",
+     "glucose": "glucose_mgdl",
+     "bun": "bun_mgdl"
+    },
+    "conversions": "none",
+    "output": "ceddcozum is a CLI (importing it runs main()); each case spawns `node ceddcozum/dist/index.js <tool> --args '<json>' --format json`. Value = parseFloat of the named row's display string. 2*Na + glucose/18 + BUN/2.8, rounded to 1 dp (Math.round(x*10)/10, then toFixed(1)). Validation uses truthiness: glucose 0 or BUN 0 makes the tool return a 'Note' row instead of a value (reported as ERR with the note text)."
+   }
+  }
+ },
+ "periop-calculators": {
+  "package": "periop-calculators",
+  "version": "1.3.0",
+  "weekly_downloads": 21,
+  "calcs": {
+   "meld_classic": {
+    "function": "calculateMELDScore({ bilirubin, creatinine, inr, dialysis }).score",
+    "args": {
+     "bilirubin": "bili_mgdl",
+     "creatinine": "scr_mgdl",
+     "inr": "inr",
+     "dialysis": "dialysis (bool)"
+    },
+    "conversions": "none",
+    "output": "the 'score' field: integer (library rounds raw to 0.1, clamps 6-40, then Math.round). Library throws on bili>50, Cr>15, INR>10 (ERR)."
+   },
+   "bmi": {
+    "function": "calculateBMI(weightKg, heightCm)",
+    "args": {
+     "weightKg": "weight_kg",
+     "heightCm": "height_cm"
+    },
+    "conversions": "none",
+    "output": "return value; library rounds to 1 dp via Number(x.toFixed(1))."
+   }
+  }
+ },
+ "oath-mcp": {
+  "package": "@oath-md/oath-mcp",
+  "version": "0.2.1",
+  "weekly_downloads": 782,
+  "calcs": {
+   "egfr_ckdepi2021": {
+    "function": "run('gfr', { creatinine, age, sex }).results['gfr']",
+    "args": {
+     "creatinine": "scr_mgdl (bare number = mg/dL)",
+     "age": "age (must be an integer, 18-120, else InputError)",
+     "sex": "sex -> 'male'|'female'"
+    },
+    "conversions": "none",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. 2 dp."
+   },
+   "crcl_cg": {
+    "function": "run('creatinine_clearance', { age, weight_kg, creatinine, sex }).results['creatinine_clearance']",
+    "args": {
+     "age": "age (integer 18-120)",
+     "weight_kg": "weight_kg",
+     "creatinine": "scr_mgdl",
+     "sex": "sex -> 'male'|'female'"
+    },
+    "conversions": "none",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. 1 dp."
+   },
+   "bsa_mosteller": {
+    "function": "run('bsa', { weight_kg, height_cm }).results['bsa']",
+    "args": {
+     "weight_kg": "weight_kg",
+     "height_cm": "height_cm"
+    },
+    "conversions": "none",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. 2 dp."
+   },
+   "bsa_dubois": {
+    "function": "run('bsa_dubois', { height_cm, weight_kg }).results['bsa']",
+    "args": {
+     "height_cm": "height_cm",
+     "weight_kg": "weight_kg"
+    },
+    "conversions": "none",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. 2 dp."
+   },
+   "bmi": {
+    "function": "run('bmi', { weight_kg, height_cm }).results['bmi']",
+    "args": {
+     "weight_kg": "weight_kg",
+     "height_cm": "height_cm"
+    },
+    "conversions": "none",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. 2 dp."
+   },
+   "ibw_devine": {
+    "function": "run('ibw', { height_cm, sex }).results['ibw']",
+    "args": {
+     "height_cm": "height_cm (hard limit >= 152.4, i.e. 60 in)",
+     "sex": "sex -> 'male'|'female'"
+    },
+    "conversions": "none (library divides by 2.54)",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. 1 dp."
+   },
+   "corrected_calcium": {
+    "function": "run('corrected_calcium', { calcium, albumin }).results['corrected_calcium']",
+    "args": {
+     "calcium": "ca_mgdl (bare number = mg/dL)",
+     "albumin": "albumin_gdl (bare number = g/dL)"
+    },
+    "conversions": "none",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. 1 dp."
+   },
+   "fib4": {
+    "function": "run('fib4', { age, ast, alt, platelet_count, assessment_context: 'stable_ambulatory' }).results['fib4_score']",
+    "args": {
+     "age": "age (integer >= 18)",
+     "ast": "ast_ul",
+     "alt": "alt_ul",
+     "platelet_count": "platelets_1e9l",
+     "assessment_context": "constant 'stable_ambulatory' (required enum; affects only the screen interpretation, not the score)"
+    },
+    "conversions": "none",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. 2 dp."
+   },
+   "meld3": {
+    "function": "run('meld', { creatinine, bilirubin, inr, sodium, albumin, age_at_registration: 40, sex, dialysis }).results['meld']",
+    "args": {
+     "creatinine": "scr_mgdl",
+     "bilirubin": "bili_mgdl",
+     "inr": "inr",
+     "sodium": "na_mmol",
+     "albumin": "albumin_gdl",
+     "age_at_registration": "constant 40 (required by library; >=18 selects the adult formula with the 1.33 female term, which is what SPEC meld3 describes)",
+     "sex": "sex -> 'male'|'female'",
+     "dialysis": "dialysis (bool)"
+    },
+    "conversions": "none",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. Integer, clamped 6-40 by the engine."
+   },
+   "anion_gap": {
+    "function": "run('anion_gap', { sodium, chloride, bicarbonate }).results['anion_gap']",
+    "args": {
+     "sodium": "na_mmol (bare number = mEq/L)",
+     "chloride": "cl_mmol",
+     "bicarbonate": "hco3_mmol",
+     "albumin": "not passed (optional; omitting it suppresses only the corrected outputs)"
+    },
+    "conversions": "none",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. Na - (Cl + HCO3), 1 dp. Hard limits: Na 80-200, Cl 50-150, HCO3 1-60."
+   },
+   "cha2ds2_vasc": {
+    "function": "run('chadsvasc', { age_group, sex, chf, hypertension, stroke_history, vascular_disease, diabetes }).results['score']",
+    "args": {
+     "age_group": "'under_65'|'age_65_74'|'age_75_plus' computed by the runner",
+     "sex": "sex -> 'male'|'female'",
+     "chf": "chf",
+     "hypertension": "htn",
+     "stroke_history": "stroke_tia",
+     "vascular_disease": "vascular",
+     "diabetes": "diabetes"
+    },
+    "conversions": "none",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. Integer. Points come from specs/chadsvasc.yaml (enum points + boolean truePoints, stroke 2).",
+    "runner_derived_inputs": {
+     "age_group": "age >= 75 -> 'age_75_plus', age >= 65 -> 'age_65_74', else 'under_65' (the engine takes only the band)"
+    }
+   },
+   "child_pugh": {
+    "function": "run('child_pugh', { bilirubin_category, albumin_category, inr_category, ascites, encephalopathy }).results['score']",
+    "args": {
+     "bilirubin_category": "bili_mgdl -> 'low'|'moderate'|'high' (runner)",
+     "albumin_category": "albumin_gdl -> 'high'|'moderate'|'low' (runner)",
+     "inr_category": "inr -> 'low'|'moderate'|'high' (runner)",
+     "ascites": "none|mild|moderate-severe -> 'none'|'mild'|'moderate'",
+     "encephalopathy": "none|grade1-2|grade3-4 -> 'none'|'mild'|'severe'"
+    },
+    "conversions": "none",
+    "output": "run(id, inputs).results[name].value via the package's '.' export (engine). Bare numbers are interpreted in the spec's canonical unit (same as ours). All outputs are rounded by the library with round-half-even. Integer 5-15. The engine takes only categories (no lab values), so lab thresholds are the runner's; points come from specs/child_pugh.yaml.",
+    "runner_derived_inputs": {
+     "bilirubin_category": "<2 low, 2-3 moderate, >3 high",
+     "albumin_category": ">3.5 high, 2.8-3.5 moderate, <2.8 low",
+     "inr_category": "<1.7 low, 1.7-2.3 moderate, >2.3 high"
+    }
+   }
+  }
+ }
+}

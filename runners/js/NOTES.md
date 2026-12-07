@@ -134,3 +134,46 @@ Output:
   - medcalc, precisa and clixa accept any numeric age. oath-mcp requires an integer age.
   - The runner throws ERR if `sex` is not exactly "M" or "F".
   - Booleans: `dialysis` is passed as `!!dialysis`.
+
+## v2 additions (SPEC "v2 additions", 2026-12-07)
+
+The v1 mappings were left as they were. After the v2 edits I re-ran `sample_cases.json`: `results/` are
+byte-identical to `sample_out/`, and every v1 provenance entry is unchanged. The one change to the
+provenance format is a new optional key, `runner_derived_inputs`; it is omitted where it does not apply.
+
+v2 smoke file: `sample_cases_v2.json` (33 cases, ids 2001-2083; it is the same file as in `runners/py/`).
+Output: `sample_out_v2/`. It was run on node v22.23.4 with
+`CLINCALC_JS_PREFIX=/tmp/clincalc-v2-runners/js ./run.sh sample_cases_v2.json <out>`, which did a fresh
+`npm install` of the same pinned versions. I checked every value against my own one-line formula. Every value
+matched except the differences listed below.
+
+**`runner_derived_inputs`.** clixa-core's `chadsvasc`, `hasbled` and `curb65`, and oath-mcp's `chadsvasc` and
+`child_pugh`, take booleans, age bands or lab *categories* rather than raw values. For these calculators the
+runner applies the SPEC thresholds itself (constants at the top of `runner.mjs`), so the library is only
+tested on its summation. Provenance lists every such input.
+
+| v2 id | library: call | notes |
+|---|---|---|
+| child_pugh | oath-mcp: `run('child_pugh', {bilirubin_category, albumin_category, inr_category, ascites, encephalopathy}).score` | The engine takes categories only; the lab thresholds are applied by the runner. |
+| apri | precisa: `indices.calculateAPRI({biomarkers:{AST, Platelets}})` | **ULN is hard-coded to 40 U/L**, so `ast_uln_ul` cannot be passed. Unrounded. Cases with ULN ≠ 40 differ from SPEC (sample 2011: 3.33 vs 3.81; 2012: 0.30 vs 0.24). |
+| anion_gap | clixa-core: `runTool('ag', {na, cl, hco})` row `Anion gap` | 1 dp display. Validation: na 100-180, cl 60-140, hco 2-50. |
+| anion_gap | oath-mcp: `run('anion_gap', {sodium, chloride, bicarbonate}).anion_gap` | 1 dp, half-even. Unlike Python medcalc, the delta ratio is guarded, so HCO3 = 24 is fine. |
+| serum_osmolality | clixa-core: `runTool('osm', {na, glu, bun})` row `Calculated osmolality` | 1 dp. BUN must be in 1-200, so **BUN 0 → ERR**. |
+| serum_osmolality | ceddcozum CLI: `osmolality {mode:'serum', sodium, glucose, bun}` row `Serum Osmolality` | 1 dp. Validation tests truthiness, so **BUN 0 or glucose 0 → ERR**. On failure the tool emits a `Note` row, which the runner reports as `ERR:library note: ...`. |
+| curb65 | clixa-core: `runTool('curb65', {c, u, r, b, a})` row `Score` | The library only counts checkboxes; all four thresholds are runner-derived. |
+| cha2ds2_vasc | clixa-core: `runTool('chadsvasc', {c, h, age:'0'\|'1'\|'2', d, s, v, f})` row `Score` | The age band is runner-derived. |
+| cha2ds2_vasc | oath-mcp: `run('chadsvasc', {age_group, sex, ...}).score` | `age_group` is runner-derived. The points are declared in `specs/chadsvasc.yaml` (stroke = 2). |
+| has_bled | clixa-core: `runTool('hasbled', {...9 booleans})` row `Score` | `e` (elderly) = age > 65, runner-derived. |
+
+No v2 implementations were found in medcalc (blikblum; exports only `ckdEpi`/`kdigo`/`gfrStage`) or
+periop-calculators (RCRI, STOP-BANG, Apfel, MELD, BMI). Other v2 ids with no JS implementation among the
+mapped packages:
+- `ldl_friedewald`, `ldl_sampson`: precisa derives only VLDL = TG/5.
+- `apri`: only precisa has it.
+
+### Not verified (v2)
+- Only the 33 smoke cases were run, checked against my own formulas.
+- I did not search npm for new packages for the v2 ids. Only the six packages that were already pinned were
+  examined, from their published tarball sources.
+- The oath-mcp `abg` spec also returns an anion gap inside its ABG interpretation. It was not mapped, because
+  the dedicated `anion_gap` engine id exists.

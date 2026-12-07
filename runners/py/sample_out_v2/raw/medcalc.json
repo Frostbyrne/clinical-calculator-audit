@@ -1,0 +1,21 @@
+{
+ "2040": {
+  "error": "division by zero"
+ },
+ "2041": {
+  "Anion Gap": 20,
+  "Delta Gap": 10,
+  "Albumin Corrected Anion Gap": 20.0,
+  "Albumin Corrected Delta Gap": 10.0,
+  "Delta Ratio": 1.1111111111111112,
+  "Albumin Corrected Delta Ratio": 1.1111111111111112
+ },
+ "2042": {
+  "Anion Gap": 21.599999999999994,
+  "Delta Gap": 11.599999999999994,
+  "Albumin Corrected Anion Gap": 21.599999999999994,
+  "Albumin Corrected Delta Gap": 11.599999999999994,
+  "Delta Ratio": 8.923076923076914,
+  "Albumin Corrected Delta Ratio": 8.923076923076914
+ }
+}

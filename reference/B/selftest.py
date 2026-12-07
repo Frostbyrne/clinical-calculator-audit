@@ -109,13 +109,16 @@ for scr in (0.7, 1.3, 3.0):
 
 # =========================================================== 2. algebraic sanity
 
-# All 24 SPEC ids present.
+# All 33 SPEC ids present (v1 + v2).
 SPEC_IDS = ["egfr_ckdepi2009", "egfr_ckdepi2021", "egfr_mdrd175", "egfr_mdrd186", "crcl_cg",
             "egfr_schwartz_bedside", "bsa_dubois", "bsa_mosteller", "bsa_haycock",
             "bsa_gehan_george", "bsa_boyd", "bmi", "ibw_devine", "qtc_bazett", "qtc_fridericia",
             "qtc_framingham", "qtc_hodges", "meld_classic", "meld_na", "meld3", "fib4",
-            "corrected_calcium", "corrected_sodium_katz", "corrected_sodium_hillier"]
-check("all SPEC ids implemented", sorted(SPEC_IDS) == sorted(ref.CALC_IDS),
+            "corrected_calcium", "corrected_sodium_katz", "corrected_sodium_hillier",
+            # v2 additions
+            "child_pugh", "apri", "ldl_friedewald", "ldl_sampson", "anion_gap", "serum_osmolality",
+            "curb65", "cha2ds2_vasc", "has_bled"]
+check("all SPEC ids implemented (24 v1 + 9 v2)", sorted(SPEC_IDS) == sorted(ref.CALC_IDS),
       set(SPEC_IDS) ^ set(ref.CALC_IDS))
 
 # CKD-EPI continuity at the knot and closed forms at Scr == kappa.
@@ -226,6 +229,110 @@ check("Corrected Ca alb 4 -> unchanged", close(ref.calc("corrected_calcium", {"c
 check("Katz Na130 glu600 -> 138", close(ref.calc("corrected_sodium_katz", {"na_mmol": 130, "glucose_mgdl": 600}), 138))
 check("Hillier Na130 glu600 -> 142", close(ref.calc("corrected_sodium_hillier", {"na_mmol": 130, "glucose_mgdl": 600}), 142))
 check("Katz glucose 100 -> unchanged", close(ref.calc("corrected_sodium_katz", {"na_mmol": 133, "glucose_mgdl": 100}), 133))
+
+
+# =========================================================== 3. v2 additions
+# No published numeric worked example was obtainable this session for any v2 id (Sampson 2020's
+# worked examples, if any, are in a supplement that could not be downloaded). The checks below are
+# (a) the published score RANGES, (b) hand-computed values done with exact Decimal arithmetic
+# independently of ref.py's float expression, and (c) every threshold boundary on both sides.
+from decimal import Decimal as D, getcontext  # noqa: E402
+getcontext().prec = 40
+
+# --- ldl_sampson: Equation 2 recomputed in Decimal from the coefficients printed in the paper.
+def sampson_dec(tc, hdl, tg):
+    tc, hdl, tg = D(str(tc)), D(str(hdl)), D(str(tg))
+    non = tc - hdl
+    return tc / D("0.948") - hdl / D("0.971") - (tg / D("8.56") + tg * non / D("2140") - tg * tg / D("16100")) - D("9.44")
+
+for tc, hdl, tg in [(200, 50, 150), (150, 35, 50), (250, 40, 600), (120, 60, 800), (300, 30, 1000)]:
+    got = ref.calc("ldl_sampson", {"tc_mgdl": tc, "hdl_mgdl": hdl, "tg_mgdl": tg})
+    exp = float(sampson_dec(tc, hdl, tg))
+    check(f"Sampson Eq2 TC{tc} HDL{hdl} TG{tg} = {exp:.4f} (Decimal)", close(got, exp, rel=1e-12), got)
+# Hand arithmetic, TC 200 / HDL 50 / TG 150: 210.97046 - 51.49331 - (17.52336 + 10.51402 - 1.39752) - 9.44
+check("Sampson TC200 HDL50 TG150 ~= 123.397 (hand)", abs(ref.calc("ldl_sampson", {"tc_mgdl": 200, "hdl_mgdl": 50, "tg_mgdl": 150}) - 123.3973) < 1e-3)
+# Sampson vs Friedewald: at normal lipids they should be close (paper: similar for TG < 400).
+f = ref.calc("ldl_friedewald", {"tc_mgdl": 200, "hdl_mgdl": 50, "tg_mgdl": 150})
+check("Friedewald TC200 HDL50 TG150 -> 120", close(f, 120.0))
+check("Sampson within 5 mg/dL of Friedewald at TG 150", abs(f - 123.3973) < 5)
+check("Friedewald TG/5 exactly (TG 400 -> VLDL 80)", close(ref.calc("ldl_friedewald", {"tc_mgdl": 250, "hdl_mgdl": 40, "tg_mgdl": 400}), 130.0))
+
+# --- APRI (Wai 2003): AST 80, ULN 40, PLT 100 -> 2.0
+check("APRI AST80 ULN40 PLT100 -> 2.0", close(ref.calc("apri", {"ast_ul": 80, "ast_uln_ul": 40, "platelets_1e9l": 100}), 2.0))
+check("APRI AST20 ULN35 PLT50 -> 1.142857", close(ref.calc("apri", {"ast_ul": 20, "ast_uln_ul": 35, "platelets_1e9l": 50}), 20 / 35 * 2))
+
+# --- anion gap / osmolality
+check("AG 140-(104+24) = 12", ref.calc("anion_gap", {"na_mmol": 140, "cl_mmol": 104, "hco3_mmol": 24}) == 12.0)
+check("AG ignores potassium key", ref.calc("anion_gap", {"na_mmol": 140, "cl_mmol": 104, "hco3_mmol": 24, "k_mmol": 4}) == 12.0)
+check("Osm 2*140 + 180/18 + 28/2.8 = 300", close(ref.calc("serum_osmolality", {"na_mmol": 140, "glucose_mgdl": 180, "bun_mgdl": 28}), 300.0))
+check("Osm 125/90/10 -> 250+5+3.5714", close(ref.calc("serum_osmolality", {"na_mmol": 125, "glucose_mgdl": 90, "bun_mgdl": 10}), 255 + 10 / 2.8))
+
+# --- Child-Pugh: range 5..15, int, and every boundary.
+def cp(b, a, i, asc="none", enc="none"):
+    return ref.calc("child_pugh", {"bili_mgdl": b, "albumin_gdl": a, "inr": i, "ascites": asc, "encephalopathy": enc})
+check("Child-Pugh min = 5 (int)", cp(1.0, 4.0, 1.0) == 5 and type(cp(1.0, 4.0, 1.0)) is int)
+check("Child-Pugh max = 15", cp(5.0, 2.0, 3.0, "moderate-severe", "grade3-4") == 15)
+check("CP bili 1.99 -> 1pt, 2.0 -> 2pt", cp(1.99, 4, 1) == 5 and cp(2.0, 4, 1) == 6)
+check("CP bili 3.0 -> 2pt, 3.01 -> 3pt", cp(3.0, 4, 1) == 6 and cp(3.01, 4, 1) == 7)
+check("CP alb 3.51 -> 1pt, 3.5 -> 2pt", cp(1, 3.51, 1) == 5 and cp(1, 3.5, 1) == 6)
+check("CP alb 2.8 -> 2pt, 2.79 -> 3pt", cp(1, 2.8, 1) == 6 and cp(1, 2.79, 1) == 7)
+check("CP INR 1.69 -> 1pt, 1.7 -> 2pt", cp(1, 4, 1.69) == 5 and cp(1, 4, 1.7) == 6)
+check("CP INR 2.3 -> 2pt, 2.31 -> 3pt", cp(1, 4, 2.3) == 6 and cp(1, 4, 2.31) == 7)
+check("CP ascites mild +1, mod-sev +2", cp(1, 4, 1, "mild") == 6 and cp(1, 4, 1, "moderate-severe") == 7)
+check("CP enceph grade1-2 +1, grade3-4 +2", cp(1, 4, 1, enc="grade1-2") == 6 and cp(1, 4, 1, enc="grade3-4") == 7)
+try:
+    cp(1, 4, 1, "severe")
+    check("CP rejects unknown ascites label", False)
+except ValueError:
+    check("CP rejects unknown ascites label", True)
+
+# --- CURB-65 (Lim 2003): each criterion boundary.
+def curb(**kw):
+    base = {"confusion": False, "bun_mgdl": 10, "rr": 16, "sbp": 120, "dbp": 80, "age": 40}
+    base.update(kw)
+    return ref.calc("curb65", base)
+check("CURB-65 all normal -> 0 (int)", curb() == 0 and type(curb()) is int)
+check("CURB-65 max 5", curb(confusion=True, bun_mgdl=30, rr=30, sbp=80, age=80) == 5)
+check("CURB-65 BUN 19 -> 0, 19.01 -> 1 (BUN > 19)", curb(bun_mgdl=19) == 0 and curb(bun_mgdl=19.01) == 1)
+check("CURB-65 RR 29 -> 0, 30 -> 1 (>= 30)", curb(rr=29) == 0 and curb(rr=30) == 1)
+check("CURB-65 SBP 90 -> 0, 89 -> 1 (< 90)", curb(sbp=90) == 0 and curb(sbp=89) == 1)
+check("CURB-65 DBP 61 -> 0, 60 -> 1 (<= 60)", curb(dbp=61) == 0 and curb(dbp=60) == 1)
+check("CURB-65 SBP and DBP both low -> 1 point only", curb(sbp=80, dbp=50) == 1)
+check("CURB-65 age 64 -> 0, 65 -> 1 (>= 65)", curb(age=64) == 0 and curb(age=65) == 1)
+check("CURB-65 confusion -> 1", curb(confusion=True) == 1)
+
+# --- CHA2DS2-VASc (Lip 2010): max 9, ages, sex, stroke weight 2.
+def vasc(**kw):
+    base = {"age": 50, "sex": "M", "chf": False, "htn": False, "stroke_tia": False, "vascular": False, "diabetes": False}
+    base.update(kw)
+    return ref.calc("cha2ds2_vasc", base)
+check("CHA2DS2-VASc baseline male 50 -> 0 (int)", vasc() == 0 and type(vasc()) is int)
+check("CHA2DS2-VASc max 9", vasc(age=80, sex="F", chf=True, htn=True, stroke_tia=True, vascular=True, diabetes=True) == 9)
+check("CHA2DS2-VASc age 64 -> 0, 65 -> 1, 74 -> 1, 75 -> 2", [vasc(age=a) for a in (64, 65, 74, 75)] == [0, 1, 1, 2])
+check("CHA2DS2-VASc female (any age) -> +1", vasc(sex="F") == 1 and vasc(sex="F", age=30) == 1)
+check("CHA2DS2-VASc stroke/TIA -> 2", vasc(stroke_tia=True) == 2)
+check("CHA2DS2-VASc C,H,D,V -> 1 each", all(vasc(**{k: True}) == 1 for k in ("chf", "htn", "diabetes", "vascular")))
+check("CHA2DS2-VASc string booleans 'false' -> 0", vasc(chf="false", htn="False") == 0)
+
+# --- HAS-BLED (Pisters 2010): max 9, elderly > 65 strictly.
+HB = ("htn_uncontrolled", "abnormal_renal", "abnormal_liver", "stroke", "bleeding", "labile_inr", "drugs", "alcohol")
+def hb(age=50, **kw):
+    base = {k: False for k in HB}
+    base["age"] = age
+    base.update(kw)
+    return ref.calc("has_bled", base)
+check("HAS-BLED baseline -> 0 (int)", hb() == 0 and type(hb()) is int)
+check("HAS-BLED max 9", hb(age=70, **{k: True for k in HB}) == 9)
+check("HAS-BLED age 65 -> 0, 66 -> 1 (elderly > 65)", hb(65) == 0 and hb(66) == 1)
+check("HAS-BLED each flag -> 1", all(hb(**{k: True}) == 1 for k in HB))
+try:
+    ref.calc("has_bled", {"age": 70})
+    check("HAS-BLED missing boolean raises", False)
+except KeyError:
+    check("HAS-BLED missing boolean raises", True)
+
+# v1 ids still present and v2 ids registered
+check("CALC_IDS has 33 ids (24 v1 + 9 v2)", len(ref.CALC_IDS) == 33, ref.CALC_IDS)
 
 print(f"\n{N[0] - len(FAIL)}/{N[0]} passed")
 sys.exit(1 if FAIL else 0)

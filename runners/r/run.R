@@ -2,6 +2,7 @@
 # R runner for the clincalc audit (see ../../SPEC.md).
 #
 # Usage:  Rscript run.R <cases.json> <outdir> [--smoke]
+#   (v1 ids plus the SPEC "v2 additions" ids; see NOTES.md for which library covers which id)
 #   Writes <outdir>/<lib>.json for each installed library, merges this runner's entries into
 #   <outdir>/provenance.json, and writes side outputs to <outdir>/r_extra/ (warnings per case,
 #   and outputs of functions that were deliberately NOT mapped to an id; see NOTES.md).
@@ -403,6 +404,109 @@ add("amscorer", "meld3",
                                   INR = num(x$inr), Sodium = num(x$na_mmol), Albumin = num(x$albumin_gdl)))$MELD_3
     })
 
+# ==============================================================================================
+# v2 ids (SPEC.md "v2 additions"): child_pugh, apri, ldl_friedewald, ldl_sampson, anion_gap,
+# serum_osmolality, curb65, cha2ds2_vasc, has_bled.
+# Strict input helpers: a missing / wrongly typed canonical input is a runner ERR, never a silent
+# default (the v1 helpers above are left unchanged).
+# ==============================================================================================
+req <- function(x, nm) {
+  v <- x[[nm]]
+  if (is.null(v) || length(v) != 1) stop(sprintf("runner: missing canonical input '%s'", nm))
+  v
+}
+rnum <- function(x, nm) {
+  v <- req(x, nm)
+  if (!is.numeric(v) || is.na(v)) stop(sprintf("runner: canonical input '%s' must be a number", nm))
+  as.numeric(v)
+}
+b01 <- function(x, nm) {        # canonical boolean (true/false) -> 1/0, the encoding cliot documents
+  v <- req(x, nm)
+  if (is.logical(v) && !is.na(v)) return(as.numeric(v))
+  if (is.numeric(v) && !is.na(v) && v %in% c(0, 1)) return(as.numeric(v))
+  stop(sprintf("runner: canonical input '%s' must be boolean", nm))
+}
+relabel <- function(x, nm, tbl) {
+  v <- req(x, nm)
+  if (!is.character(v) || !(v %in% names(tbl)))
+    stop(sprintf("runner: canonical input '%s' = '%s' not one of %s", nm, as.character(v), paste(names(tbl), collapse = "/")))
+  unname(tbl[[v]])
+}
+CP_ASCITES <- c("none" = "none", "mild" = "slight", "moderate-severe" = "moderate")
+CP_ENCEPH  <- c("none" = "none", "grade1-2" = "grade_1_2", "grade3-4" = "grade_3_4")
+
+# ---------------------------------------- cliot (v2) ------------------------------------------
+add("cliot", "child_pugh",
+    "cliot::child_pugh_score(bilirubin = <bili_mgdl>, albumin = <albumin_gdl>, inr = <inr>, ascites = <\"none\"|\"slight\"|\"moderate\">, encephalopathy = <\"none\"|\"grade_1_2\"|\"grade_3_4\">, pbc_or_psc = 0, bilirubin_units = \"mg/dL\", albumin_units = \"g/dL\")$Child_Pugh_Score",
+    c("ascites none/mild/moderate-severe -> \"none\"/\"slight\"/\"moderate\" (documented options; slight = +2, moderate = +3)",
+      "encephalopathy none/grade1-2/grade3-4 -> \"none\"/\"grade_1_2\"/\"grade_3_4\"",
+      "pbc_or_psc = 0 (standard bilirubin cut-offs 2/3 mg/dL, not the PBC/PSC 4/10 variant)",
+      "bilirubin mg/dL and albumin g/dL passed as-is"),
+    "Source: bili <2 / 2-3 / >3; albumin >3.5 / 2.8-3.5 / <2.8; INR <1.7 / 1.7-2.3 / >2.3; ascites and encephalopathy 1/2/3. Integer points, no rounding needed.",
+    function(x) cliot::child_pugh_score(bilirubin = rnum(x, "bili_mgdl"), albumin = rnum(x, "albumin_gdl"), inr = rnum(x, "inr"),
+                                         ascites = relabel(x, "ascites", CP_ASCITES),
+                                         encephalopathy = relabel(x, "encephalopathy", CP_ENCEPH),
+                                         pbc_or_psc = 0, bilirubin_units = "mg/dL", albumin_units = "g/dL")$Child_Pugh_Score)
+add("cliot", "apri",
+    "cliot::apri(ast = <ast_ul>, plt = <platelets_1e9l>)   (only when <ast_uln_ul> == 40)",
+    c("cliot::apri has no ULN argument: the ULN is hard-coded as 40 U/L; cases with ast_uln_ul != 40 are reported as \"NA\" (library cannot take them)",
+      "platelets passed in 10^9/L (documented: 10^3/uL or 10^9/L)"),
+    "Source computes (ast / 40) / (plt * 100), i.e. it DIVIDES by 100 instead of multiplying: results are 1e4 times smaller than Wai 2003 APRI ((AST/ULN)*100/plt), which the Rd cites. Candidate finding. Unrounded.",
+    function(x) {
+      if (rnum(x, "ast_uln_ul") != 40) return(RUNNER_NA)
+      cliot::apri(ast = rnum(x, "ast_ul"), plt = rnum(x, "platelets_1e9l"))
+    })
+add("cliot", "ldl_friedewald",
+    "cliot::calculate_ldl(total_cholesterol = <tc_mgdl>, hdl_cholesterol = <hdl_mgdl>, triglycerides = <tg_mgdl>, units = \"mg/dL\")$LDL_Cholesterol",
+    c("all lipids in mg/dL (units = \"mg/dL\")"),
+    "Friedewald TC - HDL - TG/5. Rounded to 2 decimals by the library. TG > 400 only sets a Validity note; a value is still returned. No Sampson/Martin option exists in cliot.",
+    function(x) cliot::calculate_ldl(total_cholesterol = rnum(x, "tc_mgdl"), hdl_cholesterol = rnum(x, "hdl_mgdl"),
+                                     triglycerides = rnum(x, "tg_mgdl"), units = "mg/dL")$LDL_Cholesterol)
+add("cliot", "anion_gap",
+    "cliot::calculate_anion_gap(sodium = <na_mmol>, chloride = <cl_mmol>, bicarbonate = <hco3_mmol>)$Anion_Gap",
+    c("albumin not passed (so no albumin-corrected gap is computed; Anion_Gap is the uncorrected Na - (Cl + HCO3))"),
+    "Na - (Cl + HCO3), no potassium. Rounded to 1 decimal by the library.",
+    function(x) cliot::calculate_anion_gap(sodium = rnum(x, "na_mmol"), chloride = rnum(x, "cl_mmol"),
+                                           bicarbonate = rnum(x, "hco3_mmol"))$Anion_Gap)
+add("cliot", "serum_osmolality",
+    "cliot::calculate_serum_osmolality(sodium = <na_mmol>, glucose = <glucose_mgdl>, bun = <bun_mgdl>, ethanol = 0, glucose_units = \"mg/dL\", bun_units = \"mg/dL\")$Calculated_Osmolality",
+    c("glucose and BUN in mg/dL (the library divides by 18 and 2.8)", "ethanol = 0 (default; adds ethanol/4.6 otherwise)"),
+    "2*Na + glucose/18 + BUN/2.8 (+ EtOH/4.6). Rounded to 1 decimal by the library.",
+    function(x) cliot::calculate_serum_osmolality(sodium = rnum(x, "na_mmol"), glucose = rnum(x, "glucose_mgdl"), bun = rnum(x, "bun_mgdl"),
+                                                  ethanol = 0, glucose_units = "mg/dL", bun_units = "mg/dL")$Calculated_Osmolality)
+add("cliot", "curb65",
+    "cliot::curb65_pneumonia_severity(confusion = <1|0>, bun = <bun_mgdl>, respiratory_rate = <rr>, systolic_bp = <sbp>, diastolic_bp = <dbp>, age = <age>, bun_units = \"mg/dL\")$CURB65_Score",
+    c("confusion TRUE/FALSE -> 1/0 (documented numeric 0/1)", "BUN in mg/dL (bun_units = \"mg/dL\"; no conversion)"),
+    "Source: confusion == 1; BUN > 19 mg/dL (mmol/L input is multiplied by 2.8 first, not exercised); RR >= 30; SBP < 90 or DBP <= 60; age >= 65. Integer.",
+    function(x) cliot::curb65_pneumonia_severity(confusion = b01(x, "confusion"), bun = rnum(x, "bun_mgdl"), respiratory_rate = rnum(x, "rr"),
+                                                 systolic_bp = rnum(x, "sbp"), diastolic_bp = rnum(x, "dbp"), age = rnum(x, "age"),
+                                                 bun_units = "mg/dL")$CURB65_Score)
+add("cliot", "cha2ds2_vasc",
+    "cliot::cha2ds2_vasc_score(age = <age>, sex = <\"male\"|\"female\">, chf_history = <1|0>, hypertension_history = <1|0>, stroke_tia_history = <1|0>, vascular_disease_history = <1|0>, diabetes_history = <1|0>)$CHA2DS2_VASc_Score",
+    c("sex M/F -> \"male\"/\"female\" (library lower-cases; documented \"Male\"/\"Female\")", "booleans TRUE/FALSE -> 1/0 (documented numeric 0/1)"),
+    "Source: CHF 1, HTN 1, age >= 75 -> 2 else >= 65 -> 1, DM 1, stroke/TIA 2, vascular 1, female 1. Integer.",
+    function(x) { chk_sex(x)
+      cliot::cha2ds2_vasc_score(age = rnum(x, "age"), sex = cl_sex(x), chf_history = b01(x, "chf"), hypertension_history = b01(x, "htn"),
+                                stroke_tia_history = b01(x, "stroke_tia"), vascular_disease_history = b01(x, "vascular"),
+                                diabetes_history = b01(x, "diabetes"))$CHA2DS2_VASc_Score })
+add("cliot", "has_bled",
+    "cliot::has_bled_score(hypertension = <htn_uncontrolled 1|0>, abnormal_renal_function = <1|0>, abnormal_liver_function = <1|0>, stroke_history = <1|0>, bleeding_history = <1|0>, labile_inr = <1|0>, elderly_gt_65 = <as.numeric(age > 65)>, drug_usage = <1|0>, alcohol_usage = <1|0>)$HAS_BLED_Score",
+    c("booleans TRUE/FALSE -> 1/0 (documented numeric 0/1)",
+      "elderly_gt_65 is a boolean argument (the library takes no age): the RUNNER derives it as age > 65, following SPEC and the library's own documentation ('Age > 65 years'). The age threshold itself is therefore not under test for this library."),
+    "Each of the nine items adds 1 point. Integer.",
+    function(x) cliot::has_bled_score(hypertension = b01(x, "htn_uncontrolled"), abnormal_renal_function = b01(x, "abnormal_renal"),
+                                      abnormal_liver_function = b01(x, "abnormal_liver"), stroke_history = b01(x, "stroke"),
+                                      bleeding_history = b01(x, "bleeding"), labile_inr = b01(x, "labile_inr"),
+                                      elderly_gt_65 = as.numeric(rnum(x, "age") > 65), drug_usage = b01(x, "drugs"),
+                                      alcohol_usage = b01(x, "alcohol"))$HAS_BLED_Score)
+
+# ---------------------------------------- transplantr (v2) ------------------------------------
+add("transplantr", "apri",
+    "transplantr::apri(ast = <ast_ul>, plt = <platelets_1e9l>, ast_uln = <ast_uln_ul>)",
+    c("AST in IU/L, platelets in 10^9/L, ULN passed through (no conversion)"),
+    "Source: ast / ast_uln / plt * 100 = Wai 2003 APRI (docs cite Lin 2011 meta-analysis). Unrounded.",
+    function(x) transplantr::apri(ast = rnum(x, "ast_ul"), plt = rnum(x, "platelets_1e9l"), ast_uln = rnum(x, "ast_uln_ul")))
+
 # Functions deliberately NOT mapped to an id (variant differs from / is ambiguous against SPEC).
 # Their outputs go to <outdir>/r_extra/unmapped_*.json for information only (not scored).
 UNMAPPED <- list(
@@ -502,6 +606,8 @@ smoke <- function() {
     s("transplantr meld_US b2 i1.5 c2", transplantr::meld_US(INR = 1.5, bili = 2, creat = 2, dialysis = 0), "20.2247")
     s("transplantr ckd_epi_US", transplantr::ckd_epi_US(creat = 1, age = 50, sex = "M", ethnicity = "non-black"), "87.3697")
     s("transplantr ibw M 180 (NOT Devine; unmapped)", transplantr::ibw(height = 180, sex = "M"), "74.52 (BMI-23 formula), Devine would be 74.99")
+    s("transplantr apri AST80 plt100 ULN40", transplantr::apri(ast = 80, plt = 100, ast_uln = 40), "2")
+    s("transplantr apri AST20 plt50 ULN35", transplantr::apri(ast = 20, plt = 50, ast_uln = 35), "1.142857")
   } else cat("SMOKE transplantr NOT INSTALLED\n")
   if (have[["epocakir"]]) {
     s("epocakir eGFR_adult_SCr", epocakir::eGFR_adult_SCr(1.0, 50, TRUE, FALSE), "87.3697")
@@ -511,11 +617,47 @@ smoke <- function() {
     s("cliot ckd_epi_gfr 2021", cliot::ckd_epi_gfr(age = 50, sex = "male", creatinine = 1.0)$eGFR_2021_Creatinine, "91.7")
     s("cliot calculate_qtc Hodges QT400 HR75", cliot::calculate_qtc(400, 75)$QTc_Hodges, "426 (426.25 rounded)")
     s("cliot meld_na_score_liver", cliot::meld_na_score_liver(bilirubin = 2, inr = 1.5, creatinine = 2, sodium = 130)$MELD_Na_Score, "integer")
+    # v2 smoke (expected values hand-computed from the published definitions)
+    s("cliot child_pugh_score b2.5 alb3.0 inr1.8 slight none", cliot::child_pugh_score(bilirubin = 2.5, albumin = 3.0, inr = 1.8, ascites = "slight", encephalopathy = "none")$Child_Pugh_Score, "9 (2+2+2+2+1)")
+    s("cliot apri AST80 plt100 (ULN fixed 40)", cliot::apri(ast = 80, plt = 100), "2 per Wai 2003; 2e-04 if the /(plt*100) bug is confirmed")
+    s("cliot calculate_ldl TC200 HDL50 TG150", cliot::calculate_ldl(200, 50, 150)$LDL_Cholesterol, "120")
+    s("cliot calculate_anion_gap 140/105/24", cliot::calculate_anion_gap(140, 105, 24)$Anion_Gap, "11")
+    s("cliot calculate_serum_osmolality Na140 glu90 BUN14", cliot::calculate_serum_osmolality(140, 90, 14)$Calculated_Osmolality, "290 (280+5+5)")
+    s("cliot curb65 C1 BUN20 RR30 SBP120 DBP61 age65", cliot::curb65_pneumonia_severity(1, 20, 30, 120, 61, 65)$CURB65_Score, "4")
+    s("cliot cha2ds2_vasc F75 all items", cliot::cha2ds2_vasc_score(75, "female", 1, 1, 1, 1, 1)$CHA2DS2_VASc_Score, "9")
+    s("cliot cha2ds2_vasc M64 no items", cliot::cha2ds2_vasc_score(64, "male", 0, 0, 0, 0, 0)$CHA2DS2_VASc_Score, "0")
+    s("cliot has_bled all items", cliot::has_bled_score(1, 1, 1, 1, 1, 1, 1, 1, 1)$HAS_BLED_Score, "9")
   } else cat("SMOKE cliot NOT INSTALLED\n")
   if (have[["amscorer"]]) {
     s("amscorer meld_pre_2016", amscorer::meld_pre_2016(data.frame(Creatinine = 2, Bilirubin = 2, INR = 1.5, Hemodialysis = 0))$MELD_score, "20")
     s("amscorer meld_3 Kim2021 example (M, Cr1.2 bili2.5 INR1 Na131 alb3.8)", amscorer::meld_3(data.frame(Sex = 1, Creatinine = 1.2, Bilirubin = 2.5, INR = 1.0, Sodium = 131, Albumin = 3.8))$MELD_3, "16")
   } else cat("SMOKE amscorer NOT INSTALLED\n")
+  # v2: run canonical inputs through the runner's own mapping functions (exercises the label /
+  # boolean / ULN handling, not just the library call). Expected values hand-computed from SPEC.
+  v2c <- list(
+    list("child_pugh", list(bili_mgdl = 2.5, albumin_gdl = 3.0, inr = 1.8, ascites = "mild", encephalopathy = "none"), "9"),
+    list("child_pugh", list(bili_mgdl = 3.1, albumin_gdl = 2.7, inr = 2.4, ascites = "moderate-severe", encephalopathy = "grade3-4"), "15"),
+    list("child_pugh", list(bili_mgdl = 1.9, albumin_gdl = 3.6, inr = 1.6, ascites = "none", encephalopathy = "grade1-2"), "6"),
+    list("apri", list(ast_ul = 80, ast_uln_ul = 40, platelets_1e9l = 100), "2 (cliot: 2e-04 if bug confirmed)"),
+    list("apri", list(ast_ul = 20, ast_uln_ul = 35, platelets_1e9l = 50), "1.142857 (cliot: NA, ULN != 40)"),
+    list("ldl_friedewald", list(tc_mgdl = 200, hdl_mgdl = 50, tg_mgdl = 150), "120"),
+    list("anion_gap", list(na_mmol = 140, cl_mmol = 105, hco3_mmol = 24), "11"),
+    list("serum_osmolality", list(na_mmol = 140, glucose_mgdl = 90, bun_mgdl = 14), "290"),
+    list("curb65", list(confusion = TRUE, bun_mgdl = 20, rr = 30, sbp = 120, dbp = 61, age = 65), "4"),
+    list("curb65", list(confusion = FALSE, bun_mgdl = 19, rr = 29, sbp = 90, dbp = 60, age = 64), "1 (DBP 60 <= 60)"),
+    list("cha2ds2_vasc", list(age = 75, sex = "F", chf = TRUE, htn = TRUE, stroke_tia = TRUE, vascular = TRUE, diabetes = TRUE), "9"),
+    list("cha2ds2_vasc", list(age = 65, sex = "M", chf = FALSE, htn = FALSE, stroke_tia = FALSE, vascular = FALSE, diabetes = FALSE), "1"),
+    list("has_bled", list(htn_uncontrolled = TRUE, abnormal_renal = TRUE, abnormal_liver = FALSE, stroke = TRUE, bleeding = FALSE,
+                          labile_inr = TRUE, age = 66, drugs = FALSE, alcohol = TRUE), "6"),
+    list("has_bled", list(htn_uncontrolled = FALSE, abnormal_renal = FALSE, abnormal_liver = FALSE, stroke = FALSE, bleeding = FALSE,
+                          labile_inr = FALSE, age = 65, drugs = FALSE, alcohol = FALSE), "0 (age 65 is not > 65)"))
+  for (m in MAP) {
+    if (!isTRUE(have[[m$lib]])) next
+    for (t in v2c) if (identical(t[[1]], m$calc)) {
+      r <- eval_case(m$fn, with_defaults(t[[2]]))
+      cat(sprintf("SMOKE map %-12s %-18s got=%s expected~%s\n", m$lib, m$calc, format(r$value, digits = 10), t[[3]]))
+    }
+  }
   cat("=== end smoke ===\n")
 }
 

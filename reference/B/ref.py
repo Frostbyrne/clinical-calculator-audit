@@ -1,7 +1,8 @@
-"""Independent reference implementation B for the clincalc-audit calculator contract (SPEC.md v1).
+"""Independent reference implementation B for the clincalc-audit calculator contract (SPEC.md v1 + v2 additions).
 
 Entry point: calc(calc_id, inputs) -> float | dict
   * MELD ids return {"unrounded": float, "rounded": int}.
+  * v2 integer scores (child_pugh, curb65, cha2ds2_vasc, has_bled) return int.
   * All inputs are in SPEC canonical units. Every constant is documented with its primary source
     in SOURCES.md (same directory).
 
@@ -283,6 +284,112 @@ def corrected_sodium_hillier(na_mmol, glucose_mgdl):
     return float(na_mmol) + 2.4 * (float(glucose_mgdl) - 100.0) / 100.0
 
 
+# ================================================================ v2 additions (SPEC "v2 additions")
+# Every threshold below is quoted with its source in SOURCES.md. Integer scores return int.
+# Boolean inputs of v2 ids are REQUIRED (a missing flag raises KeyError rather than defaulting).
+
+_ASCITES = {"none": 1, "mild": 2, "moderate-severe": 3}
+_ENCEPH = {"none": 1, "grade1-2": 2, "grade3-4": 3}
+
+
+def _choice(value, table, name):
+    key = str(value).strip().lower()
+    if key not in table:
+        raise ValueError(f"{name} must be one of {sorted(table)}, got {value!r}")
+    return table[key]
+
+
+def child_pugh(bili_mgdl, albumin_gdl, inr, ascites, encephalopathy):
+    """Pugh 1973 five-item score with the modern INR column. Returns int 5..15.
+
+    Boundaries (see SOURCES.md): bilirubin <2 | 2..3 (both inclusive) | >3 mg/dL;
+    albumin >3.5 | 2.8..3.5 (both inclusive) | <2.8 g/dL; INR <1.7 | 1.7..2.3 (inclusive) | >2.3.
+    """
+    b, a, i = float(bili_mgdl), float(albumin_gdl), float(inr)
+    pts = 1 if b < 2.0 else (2 if b <= 3.0 else 3)
+    pts += 1 if a > 3.5 else (2 if a >= 2.8 else 3)
+    pts += 1 if i < 1.7 else (2 if i <= 2.3 else 3)
+    pts += _choice(ascites, _ASCITES, "ascites")
+    pts += _choice(encephalopathy, _ENCEPH, "encephalopathy")
+    return int(pts)
+
+
+def apri(ast_ul, ast_uln_ul, platelets_1e9l):
+    # Wai 2003: APRI = (AST / ULN) x 100 / platelet count (10^9/L)
+    return (float(ast_ul) / _pos(ast_uln_ul, "ast_uln_ul")) * 100.0 / _pos(platelets_1e9l, "platelets_1e9l")
+
+
+def ldl_friedewald(tc_mgdl, hdl_mgdl, tg_mgdl):
+    # Friedewald 1972 (mg/dL): LDL = TC - HDL - TG/5. No TG >= 400 refusal (see SOURCES.md).
+    return float(tc_mgdl) - float(hdl_mgdl) - float(tg_mgdl) / 5.0
+
+
+def ldl_sampson(tc_mgdl, hdl_mgdl, tg_mgdl):
+    # Sampson 2020 JAMA Cardiol 5:540, Equation 2 (mg/dL), transcribed from the published image:
+    # LDL = TC/0.948 - HDL/0.971 - (TG/8.56 + TG*NonHDL/2140 - TG^2/16100) - 9.44
+    tc, hdl, tg = float(tc_mgdl), float(hdl_mgdl), float(tg_mgdl)
+    nonhdl = tc - hdl
+    return tc / 0.948 - hdl / 0.971 - (tg / 8.56 + tg * nonhdl / 2140.0 - tg * tg / 16100.0) - 9.44
+
+
+def anion_gap(na_mmol, cl_mmol, hco3_mmol):
+    return float(na_mmol) - (float(cl_mmol) + float(hco3_mmol))
+
+
+def serum_osmolality(na_mmol, glucose_mgdl, bun_mgdl):
+    # 2*Na + glucose/18 + BUN/2.8 (divisors exactly 18 and 2.8 as in SPEC; not 18.016 / 2.8014)
+    return 2.0 * float(na_mmol) + float(glucose_mgdl) / 18.0 + float(bun_mgdl) / 2.8
+
+
+def curb65(confusion, bun_mgdl, rr, sbp, dbp, age):
+    """Lim 2003. BUN > 19 mg/dL stands in for urea > 7 mmol/L (SPEC choice). Returns int 0..5."""
+    s = 1 if confusion else 0
+    s += 1 if float(bun_mgdl) > 19.0 else 0
+    s += 1 if float(rr) >= 30.0 else 0
+    s += 1 if (float(sbp) < 90.0 or float(dbp) <= 60.0) else 0
+    s += 1 if float(age) >= 65.0 else 0
+    return int(s)
+
+
+def cha2ds2_vasc(age, sex, chf, htn, stroke_tia, vascular, diabetes):
+    """Lip 2010. Age >=75 -> 2, 65..74 -> 1; female sex -> 1 unconditionally. Returns int 0..9."""
+    a = float(age)
+    s = 2 if a >= 75.0 else (1 if a >= 65.0 else 0)
+    s += 1 if sex == "F" else 0
+    s += 1 if chf else 0
+    s += 1 if htn else 0
+    s += 2 if stroke_tia else 0
+    s += 1 if vascular else 0
+    s += 1 if diabetes else 0
+    return int(s)
+
+
+def has_bled(htn_uncontrolled, abnormal_renal, abnormal_liver, stroke, bleeding, labile_inr,
+             age, drugs, alcohol):
+    """Pisters 2010. One point each; elderly = age > 65 (strict). Returns int 0..9."""
+    s = sum(1 for f in (htn_uncontrolled, abnormal_renal, abnormal_liver, stroke, bleeding,
+                        labile_inr, drugs, alcohol) if f)
+    s += 1 if float(age) > 65.0 else 0
+    return int(s)
+
+
+def _dv2(fn, *keys, bools=(), sex=False):
+    """Dispatcher for v2 ids (separate from _d so v1 behaviour is untouched)."""
+    def call(inp):
+        args = []
+        for k in keys:
+            if k in bools:
+                if k not in inp:
+                    raise KeyError(f"missing boolean input {k!r}")
+                args.append(_bool(inp, k))
+            elif sex and k == "sex":
+                args.append(_sex(inp))
+            else:
+                args.append(inp[k])
+        return fn(*args)
+    return call
+
+
 # ---------------------------------------------------------------- dispatch
 
 def _d(fn, *keys, **defaults):
@@ -324,6 +431,20 @@ _DISPATCH = {
     "corrected_calcium": _d(corrected_calcium, "ca_mgdl", "albumin_gdl"),
     "corrected_sodium_katz": _d(corrected_sodium_katz, "na_mmol", "glucose_mgdl"),
     "corrected_sodium_hillier": _d(corrected_sodium_hillier, "na_mmol", "glucose_mgdl"),
+    # v2
+    "child_pugh": _dv2(child_pugh, "bili_mgdl", "albumin_gdl", "inr", "ascites", "encephalopathy"),
+    "apri": _dv2(apri, "ast_ul", "ast_uln_ul", "platelets_1e9l"),
+    "ldl_friedewald": _dv2(ldl_friedewald, "tc_mgdl", "hdl_mgdl", "tg_mgdl"),
+    "ldl_sampson": _dv2(ldl_sampson, "tc_mgdl", "hdl_mgdl", "tg_mgdl"),
+    "anion_gap": _dv2(anion_gap, "na_mmol", "cl_mmol", "hco3_mmol"),
+    "serum_osmolality": _dv2(serum_osmolality, "na_mmol", "glucose_mgdl", "bun_mgdl"),
+    "curb65": _dv2(curb65, "confusion", "bun_mgdl", "rr", "sbp", "dbp", "age", bools=("confusion",)),
+    "cha2ds2_vasc": _dv2(cha2ds2_vasc, "age", "sex", "chf", "htn", "stroke_tia", "vascular", "diabetes",
+                         bools=("chf", "htn", "stroke_tia", "vascular", "diabetes"), sex=True),
+    "has_bled": _dv2(has_bled, "htn_uncontrolled", "abnormal_renal", "abnormal_liver", "stroke", "bleeding",
+                     "labile_inr", "age", "drugs", "alcohol",
+                     bools=("htn_uncontrolled", "abnormal_renal", "abnormal_liver", "stroke", "bleeding",
+                            "labile_inr", "drugs", "alcohol")),
 }
 
 CALC_IDS = tuple(_DISPATCH)

@@ -9,6 +9,7 @@ first; every post discloses AI authorship. Spec variants (defensible published a
 | Date | Target | Finding | URL | Status |
 |---|---|---|---|---|
 | 2026-12-07 | vitaldb/medcalc (PyPI `medcalc`; vendored in Accenture/mcp-bench, General-AgentBench) | MELD 3.0 adolescent branch subtracts albumin term twice (copied from the OPTN guide typo); no 40 cap; ties round to even | https://github.com/vitaldb/medcalc/issues/4 | open |
+| 2026-12-07 | vitaldb/medcalc | comment on #4: `serum_anion_gap` errors out for bicarbonate = 24 (unguarded delta-ratio division) | https://github.com/vitaldb/medcalc/issues/4#issuecomment-7477388226 | posted |
 | 2026-12-07 | johnasher/transplantr (CRAN) | `meld()` not capped at 40 (contradicts own vignette); `meld_na()` skips creatinine cap (Na clamp already in #4) | https://github.com/johnasher/transplantr/issues/7 | open |
 | 2026-12-07 | rizvimd/periop-calculators (npm) | MELD caps bilirubin and INR at 4.0 (creatinine-only rule); double rounding | https://github.com/rizvimd/periop-calculators/issues/1 | open |
 
@@ -20,6 +21,8 @@ first; every post discloses AI authorship. Spec variants (defensible published a
 | edc-egfr Cockcroft–Gault female SI constant 1.05 | SPEC-VARIANT: within published SI variants (1.04–1.05); +0.6% |
 | medimetry corrected calcium coefficient 1.0 | Payne 1973's original coefficient |
 | cliot MELD-Na off-by-one (33/321 cases) | Rounding-order difference from OPTN procedure; minor |
+| precisa-saude APRI (fixed AST ULN 40) | Documented published alternative |
+| clincalc LDL suppressed for TG ≥ 400; CURB-65 BUN threshold | Deliberate validity limit; documented threshold variant |
 
 ## Ready to send (no public tracker; needs a human channel)
 

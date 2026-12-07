@@ -1,0 +1,664 @@
+{
+ "_runner": {
+  "runner": "runners/py/runner.py",
+  "python": "3.14.6",
+  "cases_file": "/home/frost/clincalc-audit/runners/py/sample_cases_v2.json",
+  "n_cases": 33
+ },
+ "clincalc": {
+  "package": "clincalc (PyPI)",
+  "version": "0.5.0",
+  "source": "https://github.com/ohtf/clincalc ; sdist clincalc-0.5.0.tar.gz read from PyPI",
+  "unit_conversions": "none (all inputs passed in mg/dL, g/dL, kg, cm with explicit unit fields)",
+  "calculators": {
+   "anion_gap": {
+    "call": "clincalc.calculate('anion_gap', args)",
+    "output_field": "result",
+    "args": "{'sodium_mmol_l': na_mmol, 'chloride_mmol_l': cl_mmol, 'bicarbonate_mmol_l': hco3_mmol} (no potassium, no albumin)",
+    "notes": "Na + K(0 when omitted) - Cl - HCO3; potassium and albumin are optional and are NOT passed, so result is the plain gap. Rounded to 1 dp. Validates Na 80-220, Cl 50-160, HCO3 1-60."
+   },
+   "bmi": {
+    "call": "clincalc.calculate('bmi', args)",
+    "output_field": "result",
+    "args": "{'height_cm': height_cm, 'weight_kg': weight_kg}",
+    "notes": "w/(h/100)^2; library rounds result to 1 dp. Rejects weight<20 kg or height<50 cm."
+   },
+   "bsa_mosteller": {
+    "call": "clincalc.calculate('body_surface_area', args)",
+    "output_field": "result",
+    "args": "{'height_cm': height_cm, 'weight_kg': weight_kg}",
+    "notes": "Mosteller sqrt(h*w/3600). Library rounds result to 2 dp; unrounded value is in working.body_surface_area_m2_unrounded (reported under lib 'clincalc__unrounded')."
+   },
+   "cha2ds2_vasc": {
+    "call": "clincalc.calculate('cha2ds2vasc', args)",
+    "output_field": "result",
+    "args": "{'age': int(age), 'sex': 'male'|'female', 'congestive_heart_failure': chf, 'hypertension': htn, 'diabetes': diabetes, 'stroke_tia_thromboembolism': stroke_tia, 'vascular_disease': vascular}",
+    "notes": "Source cha2ds2vasc.rs: age >= 75 -> 2, >= 65 -> 1; female +1; stroke/TIA/TE +2; others +1. Age is u8 (schema 18-120): non-integer age -> ERR. (Not 'cha2ds2_va', the 2024 sex-free variant.)"
+   },
+   "child_pugh": {
+    "call": "clincalc.calculate('child_pugh', args)",
+    "output_field": "result",
+    "args": "{'bilirubin': bili_mgdl, 'bilirubin_unit': 'mg/dL', 'albumin': albumin_gdl, 'albumin_unit': 'g/dL', 'inr': inr, 'ascites': ascites (same enum as canonical), 'encephalopathy': 'none'|'grade1-to2'|'grade3-to4' (canonical none|grade1-2|grade3-4)}",
+    "notes": "Source src/calculators/child_pugh.rs: bili <2 / <=3 / >3; albumin >3.5 / >=2.8 / <2.8; INR <1.7 / <=2.3 / >2.3; ascites enum none|mild|moderate-severe (same as canonical). Integer result. Rejects bili/albumin/INR <= 0. INTERFACE DEFECT: the library's own JSON schema documents encephalopathy values 'grade1-2'/'grade3-4', which calculate() rejects with 'unknown variant'; only 'grade1-to2'/'grade3-to4' (serde kebab-case of Grade1To2/Grade3To4) are accepted. The runner passes the accepted spelling."
+   },
+   "corrected_calcium": {
+    "call": "clincalc.calculate('corrected_calcium', args)",
+    "output_field": "result",
+    "args": "{'calcium': ca_mgdl, 'calcium_unit': 'mg/dL', 'albumin': albumin_gdl, 'albumin_unit': 'g/dL'}",
+    "notes": "mg/dL branch: Ca + 0.8*(4 - alb_g/L/10) (library converts g/dL*10 then /10). Rounded to 2 dp. Rejects albumin outside 10-70 g/L."
+   },
+   "corrected_sodium_hillier": {
+    "call": "clincalc.calculate('corrected_sodium', args)",
+    "output_field": "result",
+    "args": "{'sodium': na_mmol, 'glucose': glucose_mgdl, 'glucose_unit': 'mg/dL', 'method': 'hillier'}",
+    "notes": "Na + factor*(glu-100)/100; rounded to 1 dp; rejects glucose < 100 mg/dL (ERR)."
+   },
+   "corrected_sodium_katz": {
+    "call": "clincalc.calculate('corrected_sodium', args)",
+    "output_field": "result",
+    "args": "{'sodium': na_mmol, 'glucose': glucose_mgdl, 'glucose_unit': 'mg/dL', 'method': 'katz'}",
+    "notes": "Na + factor*(glu-100)/100; rounded to 1 dp; rejects glucose < 100 mg/dL (ERR)."
+   },
+   "crcl_cg": {
+    "call": "clincalc.calculate('cockcroft_gault', args)",
+    "output_field": "result",
+    "args": "{'age': int(age), 'weight_kg': weight_kg, 'sex': 'male'|'female', 'creatinine': scr_mgdl, 'creatinine_unit': 'mg/dL'}",
+    "notes": "(140-age)*wt/(72*Scr) *0.85 F, actual supplied weight. Library rounds result to 1 dp. Age >= 18 required."
+   },
+   "curb65": {
+    "call": "clincalc.calculate('curb65', args)",
+    "output_field": "result",
+    "args": "{'confusion': confusion, 'urea_mmol_l': bun_mgdl/2.8, 'respiratory_rate': rr, 'systolic_bp': sbp, 'diastolic_bp': dbp, 'age': int(age)}",
+    "notes": "Library thresholds: urea > 7 mmol/L, RR >= 30, SBP < 90 or DBP <= 60, age >= 65. Age is u8 and must be 18-120. Because the library takes urea in mmol/L, BUN 19 < x <= 19.6 mg/dL scores 0 here (SPEC: BUN > 19 scores 1) - the documented urea-vs-BUN alternative.",
+    "conversions": "urea mmol/L = bun_mgdl / 2.8 (runner; BUN mg/dL -> urea mmol/L, urea-N MW 28)"
+   },
+   "egfr_ckdepi2021": {
+    "call": "clincalc.calculate('egfr', args)",
+    "output_field": "result",
+    "args": "{'age': int(age), 'sex': 'male'|'female' (M|F), 'creatinine': scr_mgdl, 'creatinine_unit': 'mg/dL'}",
+    "notes": "Source src/calculators/egfr.rs: CKD-EPI 2021 (142, 0.9938^age, -1.200, 1.012). Result is rounded to an integer by the library (egfr_raw.round() as u32). Age is u8: non-integer age -> ERR."
+   },
+   "fib4": {
+    "call": "clincalc.calculate('fib4', args)",
+    "output_field": "result",
+    "args": "{'age': int(age), 'ast': ast_ul, 'alt': alt_ul, 'platelets': platelets_1e9l}",
+    "notes": "age*AST/(plt*sqrt(ALT)); library rounds to 2 dp; age is u8."
+   },
+   "has_bled": {
+    "call": "clincalc.calculate('hasbled', args)",
+    "output_field": "result",
+    "args": "{'hypertension_uncontrolled': htn_uncontrolled, 'abnormal_renal_function': abnormal_renal, 'abnormal_liver_function': abnormal_liver, 'stroke': stroke, 'bleeding_history': bleeding, 'labile_inr': labile_inr, 'elderly_over_65': age > 65 (runner), 'drugs_antiplatelet_nsaid': drugs, 'alcohol_excess': alcohol}",
+    "notes": "Library sums nine booleans (0-9). It takes 'elderly_over_65' as a boolean, so the age threshold is applied by the runner, not the library.",
+    "runner_derived_inputs": {
+     "elderly_over_65": "age > 65 (SPEC v2)"
+    }
+   },
+   "ibw_devine": {
+    "call": "clincalc.calculate('ideal_body_weight', args)",
+    "output_field": "result",
+    "args": "{'sex': 'Male'|'Female' (capitalised enum, unlike egfr), 'height_cm': height_cm}",
+    "notes": "Devine 50/45.5 + 2.3*(h/2.54 - 60). Library rounds to 1 dp and rejects height < 152.4 cm."
+   },
+   "ldl_friedewald": {
+    "call": "clincalc.calculate('ldl_cholesterol', args)",
+    "output_field": "result.ldl_friedewald",
+    "args": "{'total_cholesterol': tc_mgdl, 'hdl_cholesterol': hdl_mgdl, 'triglycerides': tg_mgdl, 'unit': 'mg/dL'}",
+    "notes": "Source src/calculators/ldl_cholesterol.rs. One call returns Friedewald, Martin-Hopkins and Sampson-NIH. Values rounded to 1 dp by the library (mg/dL). Negative estimates are returned as null (not clamped) -> ERR. Rejects HDL > TC. Friedewald = (TC-HDL) - TG/5, reported only when TG < 400 mg/dL (else null -> ERR)."
+   },
+   "ldl_sampson": {
+    "call": "clincalc.calculate('ldl_cholesterol', args)",
+    "output_field": "result.ldl_sampson_nih",
+    "args": "{'total_cholesterol': tc_mgdl, 'hdl_cholesterol': hdl_mgdl, 'triglycerides': tg_mgdl, 'unit': 'mg/dL'}",
+    "notes": "Source src/calculators/ldl_cholesterol.rs. One call returns Friedewald, Martin-Hopkins and Sampson-NIH. Values rounded to 1 dp by the library (mg/dL). Negative estimates are returned as null (not clamped) -> ERR. Rejects HDL > TC. Sampson-NIH = TC/0.948 - HDL/0.971 - (TG/8.56 + TG*nonHDL/2140 - TG^2/16100) - 9.44, reported only for 16 <= TG <= 800 mg/dL (else null -> ERR)."
+   },
+   "meld3": {
+    "call": "clincalc.calculate('meld_3', args)",
+    "output_field": "result",
+    "args": "{'registration_age_years': int(age if given else 40), 'female_for_adult_meld': sex=='F', 'bilirubin': bili_mgdl, 'bilirubin_unit': 'mg/dL', 'inr': inr, 'creatinine': scr_mgdl, 'creatinine_unit': 'mg/dL', 'sodium_mmol_l': na_mmol, 'albumin': albumin_gdl, 'albumin_unit': 'g/dL', 'qualifying_dialysis_in_prior_7_days': dialysis}",
+    "notes": "Kim 2021 coefficients; bounds bili>=1, INR>=1, Scr 1-3 (dialysis->3), Na 125-137, alb 1.5-3.5. result = rounded integer clamped 6-40; unrounded working.raw_policy_score under 'clincalc__unrounded'. registration_age_years is injected (adult default 40) because SPEC meld3 has no age."
+   },
+   "meld_classic": {
+    "call": "clincalc.calculate('meld', args)",
+    "output_field": "result",
+    "args": "{'bilirubin': bili_mgdl, 'bilirubin_unit': 'mg/dL', 'inr': inr, 'creatinine': scr_mgdl, 'creatinine_unit': 'mg/dL', 'dialysis_twice_past_week': dialysis}",
+    "notes": "Original MELD 3.78/11.2/9.57/6.43, floors at 1, Scr cap 4, dialysis->4. result = rounded integer clamped to 6-40; unrounded working.raw_score reported under 'clincalc__unrounded'."
+   },
+   "qtc_bazett": {
+    "call": "clincalc.calculate('qtc', args)",
+    "output_field": "result",
+    "args": "{'qt_ms': qt_ms, 'heart_rate_bpm': hr_bpm}",
+    "notes": "One 'qtc' call returns all four; every value is rounded to an integer (round0) by the library."
+   },
+   "qtc_framingham": {
+    "call": "clincalc.calculate('qtc', args)",
+    "output_field": "working.framingham_ms",
+    "args": "{'qt_ms': qt_ms, 'heart_rate_bpm': hr_bpm}",
+    "notes": "One 'qtc' call returns all four; every value is rounded to an integer (round0) by the library."
+   },
+   "qtc_fridericia": {
+    "call": "clincalc.calculate('qtc', args)",
+    "output_field": "working.fridericia_ms",
+    "args": "{'qt_ms': qt_ms, 'heart_rate_bpm': hr_bpm}",
+    "notes": "One 'qtc' call returns all four; every value is rounded to an integer (round0) by the library."
+   },
+   "qtc_hodges": {
+    "call": "clincalc.calculate('qtc', args)",
+    "output_field": "working.hodges_ms",
+    "args": "{'qt_ms': qt_ms, 'heart_rate_bpm': hr_bpm}",
+    "notes": "One 'qtc' call returns all four; every value is rounded to an integer (round0) by the library."
+   }
+  }
+ },
+ "clincalc__unrounded": {
+  "package": "clincalc (PyPI)",
+  "version": "0.5.0",
+  "source": "https://github.com/ohtf/clincalc ; sdist clincalc-0.5.0.tar.gz read from PyPI",
+  "unit_conversions": "none (all inputs passed in mg/dL, g/dL, kg, cm with explicit unit fields)",
+  "note": "Not a separate package: unrounded values from clincalc's own 'working' dict.",
+  "calculators": {
+   "bsa_mosteller": {
+    "call": "clincalc.calculate('body_surface_area', args)",
+    "output_field": "working.body_surface_area_m2_unrounded",
+    "args": "{'height_cm': height_cm, 'weight_kg': weight_kg}",
+    "notes": "Library-reported unrounded intermediate (no rounding/clamping to 6-40 for MELD)."
+   },
+   "meld3": {
+    "call": "clincalc.calculate('meld_3', args)",
+    "output_field": "working.raw_policy_score",
+    "args": "{'registration_age_years': int(age if given else 40), 'female_for_adult_meld': sex=='F', 'bilirubin': bili_mgdl, 'bilirubin_unit': 'mg/dL', 'inr': inr, 'creatinine': scr_mgdl, 'creatinine_unit': 'mg/dL', 'sodium_mmol_l': na_mmol, 'albumin': albumin_gdl, 'albumin_unit': 'g/dL', 'qualifying_dialysis_in_prior_7_days': dialysis}",
+    "notes": "Library-reported unrounded intermediate (no rounding/clamping to 6-40 for MELD)."
+   },
+   "meld_classic": {
+    "call": "clincalc.calculate('meld', args)",
+    "output_field": "working.raw_score",
+    "args": "{'bilirubin': bili_mgdl, 'bilirubin_unit': 'mg/dL', 'inr': inr, 'creatinine': scr_mgdl, 'creatinine_unit': 'mg/dL', 'dialysis_twice_past_week': dialysis}",
+    "notes": "Library-reported unrounded intermediate (no rounding/clamping to 6-40 for MELD)."
+   }
+  }
+ },
+ "edc-egfr": {
+  "package": "edc-egfr (PyPI)",
+  "version": "1.0.2",
+  "deps_versions": {
+   "edc-reportable": "2.0.2",
+   "edc-constants": "1.0.1",
+   "edc-utils": "1.1.1",
+   "Django": "6.1.4"
+  },
+  "source": "https://github.com/clinicedc/edc-egfr ; sdist edc_egfr-1.0.2.tar.gz",
+  "unit_conversions": "none by runner (creatinine passed with units='mg/dL'; library converts internally)",
+  "calculators": {
+   "crcl_cg": {
+    "call": "edc_egfr.calculators.EgfrCockcroftGault(gender, age_in_years, creatinine_value, creatinine_units='mg/dL', weight).value",
+    "args": "gender='M'|'F', age_in_years=age, creatinine_value=scr_mgdl, creatinine_units='mg/dL', weight=weight_kg",
+    "output_field": ".value",
+    "notes": "Library formula: (140-age)*wt*(1.23 M | 1.05 F)/Scr_umol. Library converts mg/dL->umol/L itself (x10000/113.12 = x88.402, rounded to 4 dp by edc_reportable). Unrounded output."
+   },
+   "egfr_ckdepi2009": {
+    "call": "edc_egfr.calculators.EgfrCkdEpi(gender, age_in_years, creatinine_value, creatinine_units='mg/dL', ethnicity).value",
+    "args": "gender='M'|'F' (edc_constants MALE/FEMALE, same as canonical), age_in_years=age, creatinine_value=scr_mgdl, creatinine_units='mg/dL', ethnicity='black' if black else 'non_black'",
+    "output_field": ".value",
+    "notes": "CKD-EPI 2009 (141, 0.993^age, 1.018, 1.159). Unrounded. mg/dL->mg/dL is identity inside edc_reportable.convert_units. Raises for age outside [18,120)."
+   }
+  }
+ },
+ "heval": {
+  "package": "heval (GitHub radioxoma/heval, not on PyPI)",
+  "version": "0.1.6",
+  "git_commit": "539b7e8fb13bac5f64ae7bd550fc85d21d2a55d4",
+  "installed_from": "git clone --depth 1, pip install --no-deps",
+  "unit_conversions": "creatinine x88.4 to umol/L; height cm->m; glucose mg/dL->mmol/L /18.016",
+  "calculators": {
+   "anion_gap": {
+    "call": "heval.abg.calculate_anion_gap(Na, Cl, HCO3act, K=0, ctAlb=None)",
+    "args": "Na=na_mmol, Cl=cl_mmol, HCO3act=hco3_mmol, K=0 (library default), ctAlb=None",
+    "output_field": "return value",
+    "notes": "(Na + K) - (Cl + HCO3). ctAlb=None explicitly disables the 0.25*(ref - alb) albumin correction (the default ctAlb equals the reference albumin, which also gives a zero correction). Unrounded."
+   },
+   "bmi": {
+    "call": "heval.human.body_mass_index(height, weight)",
+    "args": "height=height_cm/100 (metres), weight=weight_kg",
+    "conversions": "height m = height_cm/100",
+    "output_field": "return value",
+    "notes": "Unrounded."
+   },
+   "bsa_dubois": {
+    "call": "heval.human.body_surface_area_dubois(height, weight)",
+    "args": "height=height_cm/100 (metres), weight=weight_kg",
+    "conversions": "height m = height_cm/100; library uses (height*100)**0.725",
+    "output_field": "return value",
+    "notes": "Unrounded."
+   },
+   "corrected_sodium_hillier": {
+    "call": "heval.human.correct_Na_hyperosmolar(cNa, cGlu)",
+    "args": "cNa=na_mmol, cGlu=glucose_mgdl/18.016 (mmol/L)",
+    "conversions": "glucose mmol/L = mg/dL / 18.016 (SPEC constant, runner); library converts back with cGlu*abg.M_C6H12O6/10 = x18.0, so the round trip scales glucose by 18.0/18.016",
+    "output_field": "return value",
+    "notes": "Hard-coded Hillier 2.4 per 100 mg/dL (Katz line commented out). No glucose<100 guard. Unrounded."
+   },
+   "crcl_cg": {
+    "call": "heval.human.ccrea_clearance_cockcroft_gault(sex, cCrea, age, weight)",
+    "args": "sex=HumanSex.MALE|FEMALE, cCrea=scr_mgdl*88.4, age=age, weight=weight_kg",
+    "conversions": "creatinine umol/L = scr_mgdl * 88.4 (runner); library divides by abg.Crea = 88.40",
+    "output_field": "return value",
+    "notes": "Unrounded."
+   },
+   "egfr_ckdepi2009": {
+    "call": "heval.human.egfr_ckd_epi_2009(sex, cCrea, age, black_race)",
+    "args": "sex=HumanSex.MALE|FEMALE, cCrea=scr_mgdl*88.4, age=age, black_race=black",
+    "conversions": "creatinine umol/L = scr_mgdl * 88.4 (runner); library divides by abg.Crea = 88.40",
+    "output_field": "return value",
+    "notes": "Source uses 0.9929**age (not 0.993) with 141/-0.329/-0.411/1.018/1.159. Unrounded."
+   },
+   "egfr_ckdepi2021": {
+    "call": "heval.human.egfr_ckd_epi_2021(sex, cCrea, age)",
+    "args": "sex=HumanSex.MALE|FEMALE, cCrea=scr_mgdl*88.4, age=age",
+    "conversions": "creatinine umol/L = scr_mgdl * 88.4 (runner); library divides by abg.Crea = 88.40",
+    "output_field": "return value",
+    "notes": "Unrounded."
+   },
+   "egfr_mdrd175": {
+    "call": "heval.human.egfr_mdrd(sex, cCrea, age, black_skin)",
+    "args": "sex=HumanSex.MALE|FEMALE, cCrea=scr_mgdl*88.4, age=age, black_skin=black",
+    "conversions": "creatinine umol/L = scr_mgdl * 88.4 (runner); library divides by abg.Crea = 88.40",
+    "output_field": "return value",
+    "notes": "Constant 175 (IDMS), 0.742 F, black factor 1.210 in source. Unrounded."
+   },
+   "egfr_schwartz_bedside": {
+    "call": "heval.human.egfr_schwartz(cCrea, height)",
+    "args": "cCrea=scr_mgdl*88.4, height=height_cm/100 (metres)",
+    "conversions": "creatinine umol/L = scr_mgdl * 88.4 (runner); library divides by abg.Crea = 88.40; height m = height_cm/100 (library multiplies by 100)",
+    "output_field": "return value",
+    "notes": "k=0.413. Unrounded."
+   }
+  }
+ },
+ "medimetry": {
+  "package": "medimetry (PyPI)",
+  "version": "0.4.0",
+  "source": "https://github.com/nerdocs/medimetry ; sdist medimetry-0.4.0.tar.gz",
+  "unit_conversions": "height cm->m for BSA functions only",
+  "calculators": {
+   "bmi": {
+    "call": "medimetry.anthropometric.bmi_from_cm(weight, height_cm)",
+    "args": "weight=weight_kg, height_cm=height_cm",
+    "output_field": "return value",
+    "notes": "Called with rounded=False (default): unrounded."
+   },
+   "bsa_boyd": {
+    "call": "medimetry.anthropometric.bsa_boyd(weight, height)",
+    "args": "weight=weight_kg, height=height_cm/100 (metres)",
+    "conversions": "height m = height_cm/100 (library multiplies by 100 internally)",
+    "output_field": "return value",
+    "notes": "Boyd kg-form: 0.0333*W^(0.6157-0.0188*log10 W)*H^0.3. Called with rounded=False (default): unrounded."
+   },
+   "bsa_dubois": {
+    "call": "medimetry.anthropometric.bsa_dubois(weight, height)",
+    "args": "weight=weight_kg, height=height_cm/100 (metres)",
+    "conversions": "height m = height_cm/100 (library multiplies by 100 internally)",
+    "output_field": "return value",
+    "notes": " Called with rounded=False (default): unrounded."
+   },
+   "bsa_gehan_george": {
+    "call": "medimetry.anthropometric.bsa_gehan_george(weight, height)",
+    "args": "weight=weight_kg, height=height_cm/100 (metres)",
+    "conversions": "height m = height_cm/100 (library multiplies by 100 internally)",
+    "output_field": "return value",
+    "notes": " Called with rounded=False (default): unrounded."
+   },
+   "bsa_haycock": {
+    "call": "medimetry.anthropometric.bsa_haycock(weight, height)",
+    "args": "weight=weight_kg, height=height_cm/100 (metres)",
+    "conversions": "height m = height_cm/100 (library multiplies by 100 internally)",
+    "output_field": "return value",
+    "notes": " Called with rounded=False (default): unrounded."
+   },
+   "bsa_mosteller": {
+    "call": "medimetry.anthropometric.bsa_mosteller(weight, height)",
+    "args": "weight=weight_kg, height=height_cm/100 (metres)",
+    "conversions": "height m = height_cm/100 (library multiplies by 100 internally)",
+    "output_field": "return value",
+    "notes": " Called with rounded=False (default): unrounded."
+   },
+   "cha2ds2_vasc": {
+    "call": "medimetry.cardiovasc.chads_vasc_score(age, gender, chf, hypertension, stroke_vascular_history, diabetes, vascular_disease)",
+    "args": "age=age (annotated int; passed unchanged), gender=Gender.MALE|FEMALE, chf=chf, hypertension=htn, stroke_vascular_history=stroke_tia, diabetes=diabetes, vascular_disease=vascular",
+    "output_field": "return value",
+    "notes": "age >= 75 -> 2, >= 65 -> 1; female +1; stroke/TIA/TE +2. Raises for age <= 0."
+   },
+   "child_pugh": {
+    "call": "medimetry.metabolic.child_pugh_score(bilirubin, albumin, inr, ascites, encephalopathy)",
+    "args": "bilirubin=bili_mgdl, albumin=albumin_gdl, inr=inr, ascites=AscitesSeverity.NONE|SLIGHT|MODERATE (none|mild|moderate-severe), encephalopathy=EncephalopathyGrade.NONE|GRADE1_2|GRADE3_4",
+    "output_field": "return value",
+    "notes": "bili <2 / <=3 / >3; albumin >3.5 / >=2.8 / <2.8; INR <1.7 / <=2.3 / >2.3. Integer."
+   },
+   "corrected_calcium": {
+    "call": "medimetry.lytes.calcium_correction(total_calcium, albumin)",
+    "args": "total_calcium=ca_mgdl, albumin=albumin_gdl",
+    "output_field": "return value",
+    "notes": "Source formula is Ca - albumin + 4.0 (coefficient 1.0, not SPEC's 0.8), documented as 'Payne 1973'. Mapped because it is unambiguous about what it computes and claims to be the albumin correction; flagged in NOTES. Called with rounded=False (default): unrounded."
+   },
+   "crcl_cg": {
+    "call": "medimetry.renal.cockcroft_gault(age, weight, creatinine, gender)",
+    "args": "age=age, weight=weight_kg, creatinine=scr_mgdl, gender=Gender.MALE|FEMALE",
+    "output_field": "return value",
+    "notes": "Supplied weight, x0.85 F. Called with rounded=False (default): unrounded."
+   },
+   "egfr_ckdepi2009": {
+    "call": "medimetry.renal.ckd_epi_2009(creatinine, age, gender, race)",
+    "args": "creatinine=scr_mgdl, age=age, gender=Gender.MALE|FEMALE, race=EthnicalRace.AFRICAN_AMERICAN if black else OTHER",
+    "output_field": "return value",
+    "notes": "141/0.993^age/1.018/1.159. Called with rounded=False (default): unrounded."
+   },
+   "egfr_ckdepi2021": {
+    "call": "medimetry.renal.ckd_epi_2021(creatinine, age, gender)",
+    "args": "creatinine=scr_mgdl, age=age, gender=Gender.MALE|FEMALE",
+    "output_field": "return value",
+    "notes": "Explicit 2021 id (not the moving alias ckd_epi). Called with rounded=False (default): unrounded."
+   },
+   "egfr_mdrd175": {
+    "call": "medimetry.renal.mdrd(creatinine, age, gender, race)",
+    "args": "creatinine=scr_mgdl, age=age, gender=Gender.MALE|FEMALE, race=AFRICAN_AMERICAN if black else OTHER",
+    "output_field": "return value",
+    "notes": "Constant 175, 0.742, 1.212. Called with rounded=False (default): unrounded."
+   },
+   "qtc_bazett": {
+    "call": "medimetry.cardiac.qtc_correction(qt_interval, heart_rate, formula=QtcCorrectionType.BAZETT)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm (annotated int; float passed unchanged)",
+    "output_field": "return value",
+    "notes": "Called with rounded=False (default): unrounded."
+   },
+   "qtc_framingham": {
+    "call": "medimetry.cardiac.qtc_correction(qt_interval, heart_rate, formula=QtcCorrectionType.FRAMINGHAM)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm (annotated int; float passed unchanged)",
+    "output_field": "return value",
+    "notes": "Called with rounded=False (default): unrounded."
+   },
+   "qtc_fridericia": {
+    "call": "medimetry.cardiac.qtc_correction(qt_interval, heart_rate, formula=QtcCorrectionType.FRIDERICIA)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm (annotated int; float passed unchanged)",
+    "output_field": "return value",
+    "notes": "Called with rounded=False (default): unrounded."
+   },
+   "qtc_hodges": {
+    "call": "medimetry.cardiac.qtc_correction(qt_interval, heart_rate, formula=QtcCorrectionType.HODGES)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm (annotated int; float passed unchanged)",
+    "output_field": "return value",
+    "notes": "Called with rounded=False (default): unrounded."
+   }
+  }
+ },
+ "medcalc": {
+  "package": "medcalc (PyPI) - module medcalc.calculator",
+  "version": "0.4.0",
+  "mcp_version": "1.30.0",
+  "note": "Unpinned dependency 'mcp' breaks import with mcp>=2 (FastMCP removed); runner venv pins mcp<2. medcalc.calculator holds the 63 tools the README documents, but the `medcalc` console script runs medcalc.__main__ (22 registered tools); both surfaces are run separately.",
+  "unit_conversions": "none (mg/dL, g/dL, kg, cm as documented)",
+  "calculators": {
+   "anion_gap": {
+    "call": "medcalc.calculator.serum_anion_gap(...)",
+    "args": "sodium=na_mmol, chloride=cl_mmol, bicarbonate=hco3_mmol, albumin=4.0 (required positional arg; only feeds the albumin-corrected outputs, not 'Anion Gap')",
+    "output_field": "['Anion Gap']",
+    "conversions": "",
+    "notes": "Na - (Cl + HCO3), unrounded. The same call also computes delta ratio = delta gap / (24 - HCO3) unconditionally, so HCO3 == 24 raises ZeroDivisionError, which the library catches and returns as {'error': ...}: the plain anion gap is then lost (reported as ERR)."
+   },
+   "bmi": {
+    "call": "medcalc.calculator.bmi_calculator(...)",
+    "args": "weight=weight_kg, height=height_cm",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Unrounded float."
+   },
+   "bsa_mosteller": {
+    "call": "medcalc.calculator.bsa_calculator(...)",
+    "args": "weight=weight_kg, height=height_cm",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Mosteller; unrounded float."
+   },
+   "cha2ds2_vasc": {
+    "call": "medcalc.calculator.chads2_vasc_score(...)",
+    "args": "age=age, female=(sex=='F'), chf=chf, hypertension=htn, stroke_history=stroke_tia, vascular_disease=vascular, diabetes=diabetes",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "age >= 75 -> 2, >= 65 -> 1; female +1; stroke +2. Integer."
+   },
+   "child_pugh": {
+    "call": "medcalc.calculator.child_pugh_score(...)",
+    "args": "bilirubin=bili_mgdl, albumin=albumin_gdl, inr=inr, ascites='absent'|'slight'|'moderate' (none|mild|moderate-severe), encephalopathy_grade=0|1|3 (none|grade1-2|grade3-4)",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "bili <2 / 2-3 / >3; albumin >3.5 / 2.8-3.5 / else 3; INR <1.7 / 1.7-2.3 / else 3; grade 0 -> 1, 1-2 -> 2, else 3. An unknown ascites string silently scores 3 (dict .get default). Integer."
+   },
+   "corrected_calcium": {
+    "call": "medcalc.calculator.corrected_calcium(...)",
+    "args": "serum_calcium=ca_mgdl, patient_albumin=albumin_gdl",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "0.8*(4-alb)+Ca; unrounded."
+   },
+   "corrected_sodium_hillier": {
+    "call": "medcalc.calculator.corrected_sodium_hillier(...)",
+    "args": "measured_sodium=na_mmol, serum_glucose=glucose_mgdl",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Na + 0.024*(glu-100); returns Na unchanged when glu < 100. Unrounded."
+   },
+   "corrected_sodium_katz": {
+    "call": "medcalc.calculator.corrected_sodium_katz(...)",
+    "args": "measured_sodium=na_mmol, serum_glucose=glucose_mgdl",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Na + 0.016*(glu-100); returns Na unchanged when glu < 100. Unrounded."
+   },
+   "curb65": {
+    "call": "medcalc.calculator.curb65_score(...)",
+    "args": "confusion=confusion, bun_over_19=(bun_mgdl > 19), respiratory_rate_30_or_more=(rr >= 30), low_blood_pressure=(sbp < 90 or dbp <= 60), age_65_or_more=(age >= 65)",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Library only sums five booleans; every threshold is applied by the runner (see runner_derived_inputs).",
+    "runner_derived_inputs": {
+     "bun": "bun_mgdl > 19",
+     "rr": "rr >= 30",
+     "bp": "sbp < 90 or dbp <= 60",
+     "age": "age >= 65"
+    }
+   },
+   "egfr_ckdepi2021": {
+    "call": "medcalc.calculator.egfr_epi(...)",
+    "args": "scr=scr_mgdl, age=age, male=(sex=='M')",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "142/0.9938/-1.2/1.012; unrounded float."
+   },
+   "egfr_mdrd175": {
+    "call": "medcalc.calculator.mdrd_gfr(...)",
+    "args": "scr=scr_mgdl, age=age, is_black=black, is_female=(sex=='F')",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Constant 175, 1.212, 0.742; unrounded."
+   },
+   "fib4": {
+    "call": "medcalc.calculator.fib4_index(...)",
+    "args": "age=age, ast=ast_ul, alt=alt_ul, platelets=platelets_1e9l",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Unrounded."
+   },
+   "has_bled": {
+    "call": "medcalc.calculator.has_bled_score(...)",
+    "args": "hypertension=htn_uncontrolled, abnormal_renal_function=abnormal_renal, abnormal_liver_function=abnormal_liver, stroke_history=stroke, bleeding_history=bleeding, labile_inr=labile_inr, elderly=(age > 65), drugs=drugs, alcohol=alcohol",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Library sums nine booleans; elderly threshold applied by the runner.",
+    "runner_derived_inputs": {
+     "elderly": "age > 65 (SPEC v2)"
+    }
+   },
+   "ibw_devine": {
+    "call": "medcalc.calculator.ibw_calculator(...)",
+    "args": "weight_kg=weight_kg if supplied else NaN (only used for ibw<=0 fallback), height_cm=height_cm, male=(sex=='M')",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Devine (library converts cm/2.54); below 60 in extrapolates downward. Unrounded."
+   },
+   "ldl_friedewald": {
+    "call": "medcalc.calculator.ldl_calculated(...)",
+    "args": "total_cholesterol=tc_mgdl, hdl=hdl_mgdl, triglycerides=tg_mgdl",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "TC - HDL - TG/5. Unrounded; no TG >= 400 guard and no negative-value guard."
+   },
+   "meld3": {
+    "call": "medcalc.calculator.meld_3(...)",
+    "args": "age=age if given else 40 (injected adult age), female=(sex=='F'), bilirubin=bili_mgdl, inr=inr, creatinine=scr_mgdl, albumin=albumin_gdl, sodium=na_mmol, dialysis=dialysis",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Python round() (banker's rounding) of the score; no 6-40 clamp. 12-17 branch has a duplicated -1.83*(3.5-alb) term (not exercised with adult age)."
+   },
+   "qtc_bazett": {
+    "call": "medcalc.calculator.qtc_calculator(...)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm, formula='bazett'",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Unrounded."
+   },
+   "qtc_framingham": {
+    "call": "medcalc.calculator.qtc_calculator(...)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm, formula='framingham'",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Unrounded."
+   },
+   "qtc_fridericia": {
+    "call": "medcalc.calculator.qtc_calculator(...)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm, formula='fridericia'",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Unrounded."
+   },
+   "qtc_hodges": {
+    "call": "medcalc.calculator.qtc_calculator(...)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm, formula='hodges'",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Unrounded."
+   },
+   "serum_osmolality": {
+    "call": "medcalc.calculator.serum_osmolarity(...)",
+    "args": "sodium=na_mmol, bun=bun_mgdl, glucose=glucose_mgdl, ethanol=0",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "2*Na + BUN/2.8 + glucose/18 + ethanol/4.6 (ethanol term zero). Named 'osmolarity'; formula is the SPEC one. Unrounded."
+   }
+  }
+ },
+ "medcalc_server": {
+  "package": "medcalc (PyPI) - medcalc.__main__ MCP tools (what `medcalc` console script serves)",
+  "version": "0.4.0",
+  "mcp_version": "1.30.0",
+  "note": "Unpinned dependency 'mcp' breaks import with mcp>=2 (FastMCP removed); runner venv pins mcp<2. medcalc.calculator holds the 63 tools the README documents, but the `medcalc` console script runs medcalc.__main__ (22 registered tools); both surfaces are run separately.",
+  "unit_conversions": "height cm -> inches (/2.54) for ibw_abw_calculator only",
+  "call_style": "registered tool functions taken from mcp._tool_manager._tools[name].fn and called directly (no MCP transport, so no pydantic argument coercion)",
+  "calculators": {
+   "bmi": {
+    "call": "medcalc.__main__.bmi_bsa_calculator(...)",
+    "args": "weight=weight_kg, height=height_cm (height_unit default 'cm')",
+    "output_field": "['bmi']",
+    "conversions": "",
+    "notes": "The MCP tool manager keeps the FIRST of two duplicate bmi_bsa_calculator defs (weight, height, height_unit); its bmi is round(bmi, 1) by the library."
+   },
+   "bsa_mosteller": {
+    "call": "medcalc.__main__.bmi_bsa_calculator(...)",
+    "args": "weight=weight_kg, height=height_cm",
+    "output_field": "['bsa']",
+    "conversions": "",
+    "notes": "Mosteller, round(bsa, 2) by the library."
+   },
+   "cha2ds2_vasc": {
+    "call": "medcalc.__main__.chads2_vasc_score(...)",
+    "args": "age=age, female=(sex=='F'), chf=chf, hypertension=htn, stroke_history=stroke_tia, vascular_disease=vascular, diabetes=diabetes",
+    "output_field": "['score']",
+    "conversions": "",
+    "notes": "age >= 75 -> 2, >= 65 -> 1; female +1; stroke +2. Returns a dict; 'score' selected."
+   },
+   "child_pugh": {
+    "call": "medcalc.__main__.child_pugh_score(...)",
+    "args": "bilirubin=bili_mgdl, albumin=albumin_gdl, inr=inr, ascites='absent'|'slight'|'moderate' (none|mild|moderate-severe), encephalopathy_grade=0|1|3 (none|grade1-2|grade3-4)",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "bili <2 / 2-3 / >3; albumin >3.5 / 2.8-3.5 / else 3; INR <1.7 / 1.7-2.3 / else 3; grade 0 -> 1, 1-2 -> 2, else 3. An unknown ascites string silently scores 3 (dict .get default). Integer."
+   },
+   "corrected_calcium": {
+    "call": "medcalc.__main__.corrected_calcium(...)",
+    "args": "serum_calcium=ca_mgdl, patient_albumin=albumin_gdl (normal_albumin default 4.0)",
+    "output_field": "['corrected_calcium']",
+    "conversions": "",
+    "notes": "0.8*(4-alb)+Ca, round(.,2) by the library."
+   },
+   "corrected_sodium_hillier": {
+    "call": "medcalc.__main__.corrected_sodium(...)",
+    "args": "measured_sodium=na_mmol, serum_glucose=glucose_mgdl",
+    "output_field": "['hillier']",
+    "conversions": "",
+    "notes": "Factor 0.016/0.024 per mg/dL; returns measured Na unchanged when glucose < 100; round(.,2) by library."
+   },
+   "corrected_sodium_katz": {
+    "call": "medcalc.__main__.corrected_sodium(...)",
+    "args": "measured_sodium=na_mmol, serum_glucose=glucose_mgdl",
+    "output_field": "['katz']",
+    "conversions": "",
+    "notes": "Factor 0.016/0.024 per mg/dL; returns measured Na unchanged when glucose < 100; round(.,2) by library."
+   },
+   "egfr_ckdepi2021": {
+    "call": "medcalc.__main__.egfr_epi(...)",
+    "args": "scr=scr_mgdl, age=age, male=(sex=='M')",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "142/0.9938/-1.2/1.012; unrounded float."
+   },
+   "ibw_devine": {
+    "call": "medcalc.__main__.ibw_abw_calculator(...)",
+    "args": "weight_kg=weight_kg if supplied else NaN (only used for ABW / ibw<=0 fallback), height_inches=height_cm/2.54, male=(sex=='M')",
+    "output_field": "['ideal_body_weight_kg']",
+    "conversions": "height inches = height_cm / 2.54",
+    "notes": "Devine; below 60 in extrapolates downward (50-2.3*(60-h)); round(.,1) by library."
+   },
+   "meld3": {
+    "call": "medcalc.__main__.meld_3(...)",
+    "args": "age=age if given else 40 (injected adult age), female=(sex=='F'), bilirubin=bili_mgdl, inr=inr, creatinine=scr_mgdl, albumin=albumin_gdl, sodium=na_mmol, dialysis=dialysis",
+    "output_field": "return value",
+    "conversions": "",
+    "notes": "Python round() (banker's rounding) of the score; no 6-40 clamp. 12-17 branch has a duplicated -1.83*(3.5-alb) term (not exercised with adult age)."
+   },
+   "qtc_bazett": {
+    "call": "medcalc.__main__.qtc_calculator(...)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm, formula='bazett'",
+    "output_field": "['qtc']",
+    "conversions": "",
+    "notes": "round(qtc, 1) by the library."
+   },
+   "qtc_framingham": {
+    "call": "medcalc.__main__.qtc_calculator(...)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm, formula='framingham'",
+    "output_field": "['qtc']",
+    "conversions": "",
+    "notes": "round(qtc, 1) by the library."
+   },
+   "qtc_fridericia": {
+    "call": "medcalc.__main__.qtc_calculator(...)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm, formula='fridericia'",
+    "output_field": "['qtc']",
+    "conversions": "",
+    "notes": "round(qtc, 1) by the library."
+   },
+   "qtc_hodges": {
+    "call": "medcalc.__main__.qtc_calculator(...)",
+    "args": "qt_interval=qt_ms, heart_rate=hr_bpm, formula='hodges'",
+    "output_field": "['qtc']",
+    "conversions": "",
+    "notes": "round(qtc, 1) by the library."
+   }
+  }
+ }
+}

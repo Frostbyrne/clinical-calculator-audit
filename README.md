@@ -5,7 +5,8 @@
 This is a living, cross-ecosystem audit of R (CRAN), Python (PyPI) and npm implementations of widely used
 clinical calculators: eGFR (CKD-EPI 2009/2021, MDRD), Cockcroft–Gault, bedside Schwartz, five BSA
 formulas, BMI, Devine IBW, four QTc corrections, MELD / MELD-Na / MELD 3.0, FIB-4 and electrolyte
-corrections. Every result is checked against **two reference implementations written independently**
+corrections, plus (v2) Child-Pugh, APRI, Friedewald/Sampson LDL, anion gap, serum osmolality,
+CURB-65, CHA₂DS₂-VASc and HAS-BLED. Every result is checked against **two reference implementations written independently**
 from the primary publications and official OPTN/NKF documents.
 
 Results page: https://frostbyrne.github.io/clinical-calculator-audit/ (re-run weekly against the latest releases).
@@ -21,6 +22,7 @@ All were re-derived from the primary source by a separate verifier and reproduce
 | **vitaldb/medcalc** (PyPI; vendored in Accenture/mcp-bench and General-AgentBench) | Implements that guide typo; MELD 3.0 is not capped at 40; ties round to even | Adolescent scores under-stated; adult scores of up to 45 where OPTN reports 40 · [issue](https://github.com/vitaldb/medcalc/issues/4) |
 | **kidney.epi** (CRAN, 740 downloads/month) | A single-patient `ethnicity` argument is silently replaced by "none" (CKD-EPI 2009, MDRD, EKFC, KDRI/KDPI); age exactly 18 is rejected | A Black patient evaluated alone gets the non-Black eGFR (87.37 vs 101.00; MDRD 79.09 vs 95.86) with no warning |
 | **transplantr** (CRAN) | Classic MELD not capped at 40, contradicting its own vignette; MELD-Na skips the creatinine cap (and the Na bound, known #4) | MELD of 43–45 reported; MELD-Na can go negative · [issue](https://github.com/johnasher/transplantr/issues/7) |
+| **vitaldb/medcalc** anion gap | `serum_anion_gap` returns an error for bicarbonate = 24 mmol/L (the normal value), losing even the plain anion gap | [comment](https://github.com/vitaldb/medcalc/issues/4#issuecomment-7477388226) |
 | **periop-calculators** (npm) | MELD caps **bilirubin and INR** at 4.0 (a creatinine-only rule) | Isolated hyperbilirubinemia never scores above 12; risk category drops (e.g. 26 "high" vs 32 "very-high") · [issue](https://github.com/rizvimd/periop-calculators/issues/1) |
 
 **Clean:** pharmaverse **admiral** (eGFR, BSA, QTc, BMI; used in clinical-trial ADaM pipelines), clinPK,
@@ -31,7 +33,7 @@ Payne's original corrected-calcium coefficient) are labelled as such, not report
 ## How it works
 
 1. [`SPEC.md`](SPEC.md) fixes canonical calculator ids, inputs and units.
-   [`gen_cases.py`](gen_cases.py) generates 3,061 cases: clinical grids plus the edges where
+   [`gen_cases.py`](gen_cases.py) generates 5,107 cases: clinical grids plus the edges where
    implementations break (CKD-EPI knots, MELD floors, caps and dialysis, MELD-Na bounds, extremes).
 2. [`reference/A`](reference/A) and [`reference/B`](reference/B) were written by separate agents that
    never saw each other's code, each from the primary sources (`SOURCES.md` quotes every constant).

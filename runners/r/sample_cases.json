@@ -634,5 +634,293 @@
 "na_mmol": 145,
 "glucose_mgdl": 60
 }
+},
+{
+"id": 72,
+"calc": "child_pugh",
+"inputs": {
+"bili_mgdl": 2.0,
+"albumin_gdl": 3.5,
+"inr": 1.7,
+"ascites": "mild",
+"encephalopathy": "none"
+}
+},
+{
+"id": 73,
+"calc": "child_pugh",
+"inputs": {
+"bili_mgdl": 3.1,
+"albumin_gdl": 2.7,
+"inr": 2.4,
+"ascites": "moderate-severe",
+"encephalopathy": "grade3-4"
+}
+},
+{
+"id": 74,
+"calc": "child_pugh",
+"inputs": {
+"bili_mgdl": 1.9,
+"albumin_gdl": 3.6,
+"inr": 1.6,
+"ascites": "none",
+"encephalopathy": "grade1-2"
+}
+},
+{
+"id": 75,
+"calc": "apri",
+"inputs": {
+"ast_ul": 80,
+"ast_uln_ul": 40,
+"platelets_1e9l": 100
+}
+},
+{
+"id": 76,
+"calc": "apri",
+"inputs": {
+"ast_ul": 20,
+"ast_uln_ul": 35,
+"platelets_1e9l": 50
+}
+},
+{
+"id": 77,
+"calc": "apri",
+"inputs": {
+"ast_ul": 200,
+"ast_uln_ul": 40,
+"platelets_1e9l": 150
+}
+},
+{
+"id": 78,
+"calc": "ldl_friedewald",
+"inputs": {
+"tc_mgdl": 200,
+"hdl_mgdl": 50,
+"tg_mgdl": 150
+}
+},
+{
+"id": 79,
+"calc": "ldl_friedewald",
+"inputs": {
+"tc_mgdl": 260,
+"hdl_mgdl": 35,
+"tg_mgdl": 450
+}
+},
+{
+"id": 80,
+"calc": "ldl_friedewald",
+"inputs": {
+"tc_mgdl": 150,
+"hdl_mgdl": 80,
+"tg_mgdl": 50
+}
+},
+{
+"id": 81,
+"calc": "ldl_sampson",
+"inputs": {
+"tc_mgdl": 200,
+"hdl_mgdl": 50,
+"tg_mgdl": 150
+}
+},
+{
+"id": 82,
+"calc": "ldl_sampson",
+"inputs": {
+"tc_mgdl": 260,
+"hdl_mgdl": 35,
+"tg_mgdl": 450
+}
+},
+{
+"id": 83,
+"calc": "ldl_sampson",
+"inputs": {
+"tc_mgdl": 150,
+"hdl_mgdl": 80,
+"tg_mgdl": 50
+}
+},
+{
+"id": 84,
+"calc": "anion_gap",
+"inputs": {
+"na_mmol": 140,
+"cl_mmol": 105,
+"hco3_mmol": 24
+}
+},
+{
+"id": 85,
+"calc": "anion_gap",
+"inputs": {
+"na_mmol": 125,
+"cl_mmol": 95,
+"hco3_mmol": 12
+}
+},
+{
+"id": 86,
+"calc": "anion_gap",
+"inputs": {
+"na_mmol": 150,
+"cl_mmol": 115,
+"hco3_mmol": 32
+}
+},
+{
+"id": 87,
+"calc": "serum_osmolality",
+"inputs": {
+"na_mmol": 140,
+"glucose_mgdl": 90,
+"bun_mgdl": 14
+}
+},
+{
+"id": 88,
+"calc": "serum_osmolality",
+"inputs": {
+"na_mmol": 125,
+"glucose_mgdl": 900,
+"bun_mgdl": 100
+}
+},
+{
+"id": 89,
+"calc": "serum_osmolality",
+"inputs": {
+"na_mmol": 155,
+"glucose_mgdl": 300,
+"bun_mgdl": 40
+}
+},
+{
+"id": 90,
+"calc": "curb65",
+"inputs": {
+"confusion": true,
+"bun_mgdl": 20,
+"rr": 30,
+"sbp": 120,
+"dbp": 61,
+"age": 65
+}
+},
+{
+"id": 91,
+"calc": "curb65",
+"inputs": {
+"confusion": false,
+"bun_mgdl": 19,
+"rr": 29,
+"sbp": 90,
+"dbp": 60,
+"age": 64
+}
+},
+{
+"id": 92,
+"calc": "curb65",
+"inputs": {
+"confusion": false,
+"bun_mgdl": 19.5,
+"rr": 29,
+"sbp": 89,
+"dbp": 61,
+"age": 64
+}
+},
+{
+"id": 93,
+"calc": "cha2ds2_vasc",
+"inputs": {
+"age": 75,
+"sex": "F",
+"chf": true,
+"htn": true,
+"stroke_tia": true,
+"vascular": true,
+"diabetes": true
+}
+},
+{
+"id": 94,
+"calc": "cha2ds2_vasc",
+"inputs": {
+"age": 65,
+"sex": "M",
+"chf": false,
+"htn": false,
+"stroke_tia": false,
+"vascular": false,
+"diabetes": false
+}
+},
+{
+"id": 95,
+"calc": "cha2ds2_vasc",
+"inputs": {
+"age": 64,
+"sex": "F",
+"chf": false,
+"htn": true,
+"stroke_tia": false,
+"vascular": false,
+"diabetes": false
+}
+},
+{
+"id": 96,
+"calc": "has_bled",
+"inputs": {
+"htn_uncontrolled": true,
+"abnormal_renal": true,
+"abnormal_liver": false,
+"stroke": true,
+"bleeding": false,
+"labile_inr": true,
+"age": 66,
+"drugs": false,
+"alcohol": true
+}
+},
+{
+"id": 97,
+"calc": "has_bled",
+"inputs": {
+"htn_uncontrolled": false,
+"abnormal_renal": false,
+"abnormal_liver": false,
+"stroke": false,
+"bleeding": false,
+"labile_inr": false,
+"age": 65,
+"drugs": false,
+"alcohol": false
+}
+},
+{
+"id": 98,
+"calc": "has_bled",
+"inputs": {
+"htn_uncontrolled": true,
+"abnormal_renal": true,
+"abnormal_liver": true,
+"stroke": true,
+"bleeding": true,
+"labile_inr": true,
+"age": 80,
+"drugs": true,
+"alcohol": true
+}
 }
 ]

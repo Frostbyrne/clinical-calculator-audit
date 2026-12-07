@@ -34,3 +34,21 @@ Result format for runners: `{"<case id>": value | "ERR:<message>" | "NA"}` writt
 `cases.json` is a list of `{"id": int, "calc": "<id>", "inputs": {<canonical inputs>}}`, for example
 `{"id": 7, "calc": "egfr_ckdepi2021", "inputs": {"scr_mgdl": 1.0, "age": 50, "sex": "F"}}`.
 For MELD ids a runner reports the library's value as-is; the comparison scores rounding separately.
+
+## v2 additions
+
+| id | inputs | output |
+|---|---|---|
+| `child_pugh` | bili_mgdl, albumin_gdl, inr, ascites ("none"/"mild"/"moderate-severe"), encephalopathy ("none"/"grade1-2"/"grade3-4") | integer points 5–15 (Pugh 1973 with INR criteria: <1.7 / 1.7–2.3 / >2.3) |
+| `apri` | ast_ul, ast_uln_ul, platelets_1e9l | (AST/ULN) × 100 / platelets (Wai 2003) |
+| `ldl_friedewald` | tc_mgdl, hdl_mgdl, tg_mgdl | mg/dL: TC − HDL − TG/5 (Friedewald 1972) |
+| `ldl_sampson` | tc_mgdl, hdl_mgdl, tg_mgdl | mg/dL: Sampson et al. JAMA Cardiol 2020 NIH equation 2 |
+| `anion_gap` | na_mmol, cl_mmol, hco3_mmol | mmol/L: Na − (Cl + HCO3) (no potassium) |
+| `serum_osmolality` | na_mmol, glucose_mgdl, bun_mgdl | mOsm/kg: 2·Na + glucose/18 + BUN/2.8 |
+| `curb65` | confusion, bun_mgdl, rr, sbp, dbp, age | integer 0–5 (Lim 2003: BUN > 19 mg/dL [urea > 7 mmol/L], RR ≥ 30, SBP < 90 or DBP ≤ 60, age ≥ 65) |
+| `cha2ds2_vasc` | age, sex, chf, htn, stroke_tia, vascular, diabetes | integer 0–9 (Lip 2010) |
+| `has_bled` | htn_uncontrolled, abnormal_renal, abnormal_liver, stroke, bleeding, labile_inr, age, drugs, alcohol | integer 0–9 (Pisters 2010; elderly = age > 65) |
+
+Boolean inputs are true/false. Where the literature has competing thresholds (e.g. CURB-65 urea vs BUN
+conversion, HAS-BLED "elderly"), each reference documents its choice in SOURCES.md, and the scorer
+treats a library that follows a documented alternative as SPEC-VARIANT, not a bug.
