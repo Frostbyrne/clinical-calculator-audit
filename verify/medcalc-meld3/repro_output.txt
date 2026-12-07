@@ -1,0 +1,5 @@
+(a) adult case returned 45 - OPTN-capped value expected: 40
+(c) adolescent albumin 2.0, others normal returned 7 - expected 10
+(c) adolescent albumin 1.5, others normal returned 7 - expected 11
+(b) adult male Na126 alb2.7 returned 16 - conventional half-up rounding of 16.50: 17
+(b) adult female Na125 alb1.7 returned 20 - conventional half-up rounding of 20.50: 21

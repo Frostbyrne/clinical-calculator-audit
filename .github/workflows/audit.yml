@@ -1,0 +1,73 @@
+name: audit
+on:
+  schedule:
+    - cron: "41 7 * * 2"   # Tuesdays 07:41 UTC (latest library releases)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["runners/**", "reference/**", "verify/**", "cases.json", "compare.py", "run_refs.py", "build_site.py", ".github/workflows/audit.yml"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: clincalc-audit
+  cancel-in-progress: true
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: r-lib/actions/setup-r@v2
+        with: { use-public-rspm: true }
+      - name: System libraries
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libudunits2-dev
+      - name: Install latest CRAN releases
+        shell: Rscript {0}
+        run: |
+          pkgs <- c("jsonlite", "admiral", "clinPK", "kidney.epi", "nephro", "egfr", "transplantr", "epocakir", "cliot", "amscorer")
+          install.packages(pkgs, Ncpus = 2)
+      - name: R runner
+        run: runners/r/run.sh cases.json results-r
+      - name: Minimal R repros (verify/)
+        run: for f in verify/*/repro.R; do [ -f "$f" ] && { echo "== $f"; Rscript --vanilla "$f" || true; }; done
+      - uses: actions/upload-artifact@v7
+        with: { name: results-r, path: results-r }
+  score:
+    needs: r
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.x" }
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - uses: actions/download-artifact@v7
+        with: { name: results-r, path: results-r }
+      - name: Python + npm runners
+        env: { CLINCALC_RUNPY_DIR: /tmp/clincalc-runPy }
+        run: |
+          runners/py/run.sh cases.json out_py
+          runners/js/run.sh cases.json out_js
+      - name: References and scoring
+        run: |
+          python run_refs.py cases.json results
+          for f in results-r/*.json; do b=$(basename $f); [ "$b" = provenance.json ] || cp $f results/r-$b; done
+          for f in out_py/results/*.json; do cp $f results/py-$(basename $f); done
+          for f in out_js/results/*.json; do cp $f results/npm-$(basename $f); done
+          mkdir -p site
+          python compare.py cases.json results site/summary.json
+          RUN_DATE=$(date -u +%Y-%m-%d) python build_site.py site/summary.json site/index.html
+      - name: Commit snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/summary.json site/index.html
+          git diff --cached --quiet || { git commit -m "audit run $(date -u +%Y-%m-%d)" && git pull --rebase --autostash -q && git push; } || true
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v5

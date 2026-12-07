@@ -10,7 +10,7 @@ CASES="$(realpath "$1")"
 mkdir -p "$2"; OUT="$(realpath "$2")"
 export CLINCALC_JS_PREFIX="${CLINCALC_JS_PREFIX:-/tmp/clincalc-runJS}"
 export npm_config_cache="$CLINCALC_JS_PREFIX/npmcache"
-RUN="nice -n 19 taskset -c 6,7"
+RUN="nice -n 19"; [ -e /sys/devices/system/cpu/cpu7 ] && RUN="nice -n 19 taskset -c 6,7"
 
 PKGS=(medcalc@0.2.0 @precisa-saude/calculadoras-clinicas@1.2.1 clixa-core@0.1.2 ceddcozum@0.3.7 periop-calculators@1.3.0 @oath-md/oath-mcp@0.2.1)
 need=0

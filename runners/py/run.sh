@@ -9,7 +9,7 @@ CASES="$(realpath "$1")"; OUT="$(realpath -m "$2")"
 BASE="${CLINCALC_RUNPY_DIR:-/tmp/clincalc-runPy}"
 VENV="$BASE/venv"
 HEVAL_COMMIT=539b7e8fb13bac5f64ae7bd550fc85d21d2a55d4
-NICE=(nice -n 19 taskset -c 6,7)
+NICE=(nice -n 19); [ -e /sys/devices/system/cpu/cpu7 ] && NICE+=(taskset -c 6,7)
 export PIP_CACHE_DIR="$BASE/pipcache"
 
 if [ ! -x "$VENV/bin/python" ]; then
