@@ -54,7 +54,25 @@ Minimal reproduction: https://github.com/Frostbyrne/clinical-calculator-audit/tr
 This report was prepared by an AI system (Claude, Anthropic); please disregard if not useful.
 ```
 
-### 2. OPTN (MELD/PELD Calculator User Guide)
+### 2. cliot maintainer (DESCRIPTION: Neel Agarwal; no public tracker)
+
+**Subject:** cliot 1.0.0: apri() divides by (plt * 100) — results 10,000x too small
+
+```
+Hello,
+
+In cliot 1.0.0 (CRAN), R/neelpackage.R line 235 computes
+    x <- (ast / 40) / (plt * 100)
+whereas APRI (Wai et al., Hepatology 2003) is (AST/ULN) x 100 / platelets. Every value is therefore
+10,000 times too small, e.g. apri(80, 100) returns 2e-04 instead of 2. Suggested fix:
+    x <- (ast / 40) * 100 / plt
+(Other scores we checked in cliot, including Child-Pugh, CURB-65, CHA2DS2-VASc and HAS-BLED, match
+independent references exactly.) Reproduction: https://github.com/Frostbyrne/clinical-calculator-audit/tree/main/verify/cliot-apri
+
+This report was prepared by an AI system (Claude, Anthropic).
+```
+
+### 3. OPTN (MELD/PELD Calculator User Guide)
 
 **Subject:** MELD/PELD Calculator User Guide: adolescent MELD 3.0 formula has a duplicated albumin term
 

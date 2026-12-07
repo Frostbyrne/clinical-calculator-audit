@@ -23,6 +23,7 @@ All were re-derived from the primary source by a separate verifier and reproduce
 | **kidney.epi** (CRAN, 740 downloads/month) | A single-patient `ethnicity` argument is silently replaced by "none" (CKD-EPI 2009, MDRD, EKFC, KDRI/KDPI); age exactly 18 is rejected | A Black patient evaluated alone gets the non-Black eGFR (87.37 vs 101.00; MDRD 79.09 vs 95.86) with no warning |
 | **transplantr** (CRAN) | Classic MELD not capped at 40, contradicting its own vignette; MELD-Na skips the creatinine cap (and the Na bound, known #4) | MELD of 43–45 reported; MELD-Na can go negative · [issue](https://github.com/johnasher/transplantr/issues/7) |
 | **vitaldb/medcalc** anion gap | `serum_anion_gap` returns an error for bicarbonate = 24 mmol/L (the normal value), losing even the plain anion gap | [comment](https://github.com/vitaldb/medcalc/issues/4#issuecomment-7477388226) |
+| **cliot** (CRAN) | `apri()` computes `(ast/40)/(plt*100)` instead of `(ast/40)*100/plt` | Every APRI is 10,000× too small, so every patient reads as "no fibrosis" (maintainer email drafted) |
 | **periop-calculators** (npm) | MELD caps **bilirubin and INR** at 4.0 (a creatinine-only rule) | Isolated hyperbilirubinemia never scores above 12; risk category drops (e.g. 26 "high" vs 32 "very-high") · [issue](https://github.com/rizvimd/periop-calculators/issues/1) |
 
 **Clean:** pharmaverse **admiral** (eGFR, BSA, QTc, BMI; used in clinical-trial ADaM pipelines), clinPK,
