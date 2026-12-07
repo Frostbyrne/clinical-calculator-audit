@@ -15,6 +15,9 @@
     },
     "corrected_sodium_katz": {
      "exact": 12
+    },
+    "serum_osmolality": {
+     "rounded": 27
     }
    },
    "worst": {},
@@ -56,6 +59,21 @@
     },
     "corrected_sodium_katz": {
      "exact": 12
+    },
+    "anion_gap": {
+     "exact": 27
+    },
+    "serum_osmolality": {
+     "rounded": 27
+    },
+    "curb65": {
+     "exact": 128
+    },
+    "cha2ds2_vasc": {
+     "exact": 320
+    },
+    "has_bled": {
+     "exact": 512
     }
    },
    "worst": {},
@@ -101,6 +119,15 @@
     },
     "corrected_calcium": {
      "exact": 16
+    },
+    "child_pugh": {
+     "exact": 900
+    },
+    "anion_gap": {
+     "exact": 27
+    },
+    "cha2ds2_vasc": {
+     "exact": 320
     }
    },
    "worst": {},
@@ -145,9 +172,27 @@
     },
     "fib4": {
      "exact": 81
+    },
+    "apri": {
+     "rounded": 2,
+     "major": 10,
+     "exact": 12
     }
    },
-   "worst": {},
+   "worst": {
+    "apri": {
+     "id": 3979,
+     "inputs": {
+      "ast_ul": 200,
+      "ast_uln_ul": 35,
+      "platelets_1e9l": 50
+     },
+     "got": 10,
+     "ref": 11.428571428571429,
+     "rel": 0.12500000000000003,
+     "class": "major"
+    }
+   },
    "stage_changes": {}
   },
   "py-clincalc": {
@@ -204,6 +249,30 @@
     },
     "corrected_sodium_hillier": {
      "exact": 12
+    },
+    "child_pugh": {
+     "exact": 900
+    },
+    "ldl_friedewald": {
+     "exact": 35,
+     "error": 19
+    },
+    "ldl_sampson": {
+     "rounded": 53,
+     "error": 1
+    },
+    "anion_gap": {
+     "exact": 27
+    },
+    "curb65": {
+     "exact": 96,
+     "major": 32
+    },
+    "cha2ds2_vasc": {
+     "exact": 320
+    },
+    "has_bled": {
+     "exact": 512
     }
    },
    "worst": {
@@ -217,6 +286,45 @@
      "ref": 14.0,
      "rel": Infinity,
      "class": "error"
+    },
+    "ldl_friedewald": {
+     "id": 3993,
+     "inputs": {
+      "tc_mgdl": 150,
+      "hdl_mgdl": 35,
+      "tg_mgdl": 450
+     },
+     "got": "ERR:could not read output field: ValueError: library reported result.ldl_friedewald = null (method outside its TG range, or a negative estimate suppressed; see raw working.suppressed_negative_estimates)",
+     "ref": 25.0,
+     "rel": Infinity,
+     "class": "error"
+    },
+    "ldl_sampson": {
+     "id": 4020,
+     "inputs": {
+      "tc_mgdl": 150,
+      "hdl_mgdl": 80,
+      "tg_mgdl": 800
+     },
+     "got": "ERR:could not read output field: ValueError: library reported result.ldl_sampson_nih = null (method outside its TG range, or a negative estimate suppressed; see raw working.suppressed_negative_estimates)",
+     "ref": -13.476056720381168,
+     "rel": Infinity,
+     "class": "error"
+    },
+    "curb65": {
+     "id": 4169,
+     "inputs": {
+      "confusion": false,
+      "bun_mgdl": 19.5,
+      "rr": 29,
+      "sbp": 90,
+      "dbp": 61,
+      "age": 64
+     },
+     "got": 0,
+     "ref": 1.0,
+     "rel": 1.0,
+     "class": "major"
     }
    },
    "stage_changes": {}
@@ -323,6 +431,9 @@
     },
     "corrected_sodium_hillier": {
      "minor": 12
+    },
+    "anion_gap": {
+     "exact": 27
     }
    },
    "worst": {
@@ -411,6 +522,28 @@
     },
     "corrected_sodium_hillier": {
      "exact": 12
+    },
+    "child_pugh": {
+     "exact": 900
+    },
+    "ldl_friedewald": {
+     "exact": 54
+    },
+    "anion_gap": {
+     "exact": 18,
+     "error": 9
+    },
+    "serum_osmolality": {
+     "exact": 27
+    },
+    "curb65": {
+     "exact": 128
+    },
+    "cha2ds2_vasc": {
+     "exact": 320
+    },
+    "has_bled": {
+     "exact": 512
     }
    },
    "worst": {
@@ -429,6 +562,18 @@
      "ref": 40.0,
      "rel": 0.125,
      "class": "major"
+    },
+    "anion_gap": {
+     "id": 4094,
+     "inputs": {
+      "na_mmol": 125,
+      "cl_mmol": 95,
+      "hco3_mmol": 24
+     },
+     "got": "ERR:library returned error dict: division by zero",
+     "ref": 6.0,
+     "rel": Infinity,
+     "class": "error"
     }
    },
    "stage_changes": {}
@@ -478,6 +623,12 @@
     },
     "corrected_sodium_hillier": {
      "exact": 12
+    },
+    "child_pugh": {
+     "exact": 900
+    },
+    "cha2ds2_vasc": {
+     "exact": 320
     }
    },
    "worst": {
@@ -548,6 +699,12 @@
      "major": 8,
      "exact": 4,
      "rounded": 4
+    },
+    "child_pugh": {
+     "exact": 900
+    },
+    "cha2ds2_vasc": {
+     "exact": 320
     }
    },
    "worst": {
@@ -754,6 +911,30 @@
     },
     "corrected_sodium_hillier": {
      "exact": 12
+    },
+    "child_pugh": {
+     "exact": 900
+    },
+    "apri": {
+     "major": 12
+    },
+    "ldl_friedewald": {
+     "exact": 54
+    },
+    "anion_gap": {
+     "exact": 27
+    },
+    "serum_osmolality": {
+     "rounded": 27
+    },
+    "curb65": {
+     "exact": 128
+    },
+    "cha2ds2_vasc": {
+     "exact": 320
+    },
+    "has_bled": {
+     "exact": 512
     }
    },
    "worst": {
@@ -770,6 +951,18 @@
      "ref": 17.0,
      "rel": 0.058823529411764705,
      "class": "minor"
+    },
+    "apri": {
+     "id": 3964,
+     "inputs": {
+      "ast_ul": 20,
+      "ast_uln_ul": 40,
+      "platelets_1e9l": 50
+     },
+     "got": 0.0001,
+     "ref": 1.0,
+     "rel": 0.9999,
+     "class": "major"
     }
    },
    "stage_changes": {}
@@ -952,6 +1145,9 @@
     "meld_classic": {
      "exact": 123,
      "major": 5
+    },
+    "apri": {
+     "exact": 24
     }
    },
    "worst": {
